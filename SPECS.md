@@ -157,7 +157,7 @@ exactly.
 ## The fixes the short specs need
 
 The short specs are written from RFC 8878 and zstd.h. Five of them were false on the code with `patch/fixes.py`
-only, for four reasons. `patch/fixes2.py` fixes them:
+only, for four reasons. Patch 2 (`patch/fixes.py`) fixes them:
 
 - F5 (`rfc_skippable`, `api_frame_size`): one-shot decoding and the frame-size functions refused skippable frames
   with 2^32 - 8 bytes of user data or more (a 32-bit sum in `readSkippableFrameSize`).

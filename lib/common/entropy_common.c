@@ -87,7 +87,7 @@ size_t FSE_readNCount_body(short* normalizedCounter, unsigned* maxSVPtr, unsigne
              * Avoid UB by setting the high bit to 1.
              */
             int repeats = ZSTD_countTrailingZeros32(~bitStream | 0x80000000) >> 1;
-            while (repeats >= 12 && charnum < maxSV1) {   /* F11: was (repeats >= 12) */
+            while (repeats >= 12 && charnum < maxSV1) {   /* genproof F11: was (repeats >= 12) */
                 charnum += 3 * 12;
                 if (LIKELY(ip <= iend-7)) {
                     ip += 3;

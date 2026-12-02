@@ -6,8 +6,15 @@ has undefined behaviour (through VST's adequacy theorem, whose instance for Quic
 every check in the spec holds. AI agents wrote the proofs, and Coq checks them, so nothing the agents wrote in the
 proofs is trusted. AI agents drafted the specs too, and they have not had a human review yet.
 
+**December 2026: proved again on C3.** The edits are now split into three steps: C1 is upstream, C2 makes the decoder
+VST-compatible and is meant to change no behaviour apart from the known differences that [CONTRACT.md](CONTRACT.md)
+lists, and C3 adds the fixes and the other changes the specs need ([testing/README.md](testing/README.md) has the
+tests). Tests compare C1 with C2 and C2 with C3. The earlier patch changed the decoder's behaviour in a few places its
+notes did not list. All 44 specs and `suite` are proved again on C3, with the same statements (contract tag
+`contract-2026-12`; the tag `contract` is the earlier contract).
+
 **Status.** All 44 theorems are proved: the 25 short specs and the 19 `x_` specs, and `suite`, which states them
-together. The proof has no admitted lemma, and `qp verify` checks it against the contract (tag `contract`).
+together. The proof has no admitted lemma, and `qp verify` checks it against the contract (tag `contract-2026-12`).
 
 ## The specs
 
@@ -58,16 +65,16 @@ Use your own QuickProof checkout at the tag `v0.1.0`:
 
 ```sh
 git clone --recursive https://github.com/genproof/zstd-auto-proofs-public.git
-<your quickproof>/tools/qp verify zstd-auto-proofs-public --base contract
+<your quickproof>/tools/qp verify zstd-auto-proofs-public --base contract-2026-12
 ```
 
 `qp verify` compares this repository's framework files (the `quickproof` submodule, which pins QuickProof
-v0.1.0, commit `80c8cd5`) with those of the `qp` you run. Run from your own checkout, it checks the
-repository's copy; the submodule's own `qp` (`quickproof/tools/qp verify . --base contract`) would only compare
+v0.1.0, commit `fab76ef`) with those of the `qp` you run. Run from your own checkout, it checks the
+repository's copy; the submodule's own `qp` (`quickproof/tools/qp verify . --base contract-2026-12`) would only compare
 that copy with itself.
 
 `qp verify` rebuilds every proof from a fresh clone. It checks that the specs, the code under test and the
-statements are those of the tag `contract`, which holds the contract without any proof; that nothing
+statements are those of the tag `contract-2026-12`, which holds the contract without any proof; that nothing
 is admitted; and that each theorem rests only on Coq's standard axioms and the abstract predicates of VST's malloc
 library. It needs 64-bit x86 Linux with the toolchain listed under "Installing" in QuickProof's README (Coq 8.20.1,
 CompCert 3.15, VST 2.15); QuickProof's Docker image has the same toolchain.
@@ -78,22 +85,25 @@ zstd's decoder at commit
 [`01b7154f1172432f8abe9b3bb9909e14a1176b7d`](https://github.com/facebook/zstd/commit/01b7154f1172432f8abe9b3bb9909e14a1176b7d)
 on the dev branch (2026-09-18), after release v1.5.7. This is not a release. The decoder is `lib/common` and
 `lib/decompress`, compiled as one unit (`patch/decoder.c`) with the flags of `quickproof.conf`. `lib/compress` is
-here only for native tests. The scripts in `patch/` made these edits, and many changed lines carry a comment with
-the original ([patch/GENPROOF-PATCH.md](patch/GENPROOF-PATCH.md) describes each one):
+here only for native tests. The scripts in `patch/` made these edits in two stages (`patch/generate.sh UPSTREAM`
+reproduces `lib/` from upstream), and many changed lines carry a comment with the original. [CONTRACT.md](CONTRACT.md)
+lists them, and [testing/README.md](testing/README.md) has the tests that compare upstream (C1) with Patch 1 (C2) and
+C2 with Patch 2 (C3):
 
-- idiom edits (items 1-20 in `zstdpatch.py`, and the VST layer in `vstpatch.py`): C that CompCert's semantics or
-  VST cannot handle, rewritten without changing any result zstd documents; differential tests against the original
-  check most of them (GENPROOF-PATCH.md gives each one's evidence). After a failed decode, the bytes left in `dst`
-  and in the context may differ (items 18 and 20);
-- changes F1-F8 (`fixes.py`, `fixes2.py`): each makes the code follow `zstd.h` or RFC 8878 in one case that a spec
-  needs, and changes a result there; SPECS.md marks the short specs that need one;
-- F9, F10 (`fixes3.py`, [docs/fixes-F9-F12.md](docs/fixes-F9-F12.md)): two expressions undefined in CompCert's C
-  semantics, reached through uses that `zstd.h` allows. F9 removes pointer differences on empty buffers passed as
-  `NULL`. F10 removes a comparison with a pointer into a freed buffer after one-shot decoding interrupts a stream.
-  F10 also changes a stream resumed after one-shot decoding on the same context: it starts a new frame;
-- F11 (`fixes4.py`): a bound on `charnum` in `FSE_readNCount`'s zero-repeat loop, results unchanged;
-- F12 (`fixes5.py`): no `NULL + 0` for an empty dictionary given as `NULL`, results unchanged;
-- H1 (`lawhooks.py`): one added function for the `res_` specs.
+- Patch 1 (`zstdpatch.py`, `vstpatch.py`, `lawhooks.py`, `asserts.py`): C that CompCert's semantics or VST cannot
+  handle, rewritten to change no result apart from the known differences that CONTRACT.md lists. Among them: pointer
+  differences on empty buffers passed as `NULL` go through `GP_DIFF`, an empty dictionary given as `NULL` computes no
+  `NULL + 0`, and H1 (`lawhooks.py`) adds one function for the `res_` specs;
+- Patch 2 (`fixes.py`, `proofneeds.py`): the fixes F1-F8, F10 and F11, each changing one result at an exact trigger,
+  and the changes the specs need that are not fixes (`dictcopy`, `cold`, `zero`, `litcopy`, `litshift`, `litslack`).
+  F1-F8 make the code follow `zstd.h` or RFC 8878 in one case that a spec needs; SPECS.md marks the short specs that
+  need one. F10: after one-shot decoding interrupts a stream, the stream no longer compares with a pointer into a
+  buffer the caller may have freed; only a call that begins a frame ends the stream's frame. F11: `FSE_readNCount`'s
+  zero-repeat loop stops at the symbol bound, so a header with 2^32 zero symbols or more is refused instead of
+  wrapping `charnum`.
+
+[patch/GENPROOF-PATCH.md](patch/GENPROOF-PATCH.md) and [docs/fixes-F9-F12.md](docs/fixes-F9-F12.md) describe the
+earlier patch, of October 2026, with its own numbering.
 
 The scripts edit files in place, so do not run them on this tree. `patch/diff.sh` records how the differential test
 was run; it does not run here unchanged.
@@ -104,11 +114,12 @@ was run; it does not run here unchanged.
 - `lib/`: zstd's files, with the edits.
 - `patch/`: the scripts that made the edits, the decoder unit `decoder.c`, the differential test, and
   `GENPROOF-PATCH.md`.
+- `testing/`: the tests that compare C1 with C2 and C2 with C3.
 - `env.c`, `env/`: the value distributions of native and interpreter runs, part of no theorem.
 - `src/contracts/`: the theorems (stated in `laws.v`, and `suite.v`); `src/zstd/`, `src/harness/`, `src/libc/`,
   `src/malloc/`: the Clight that `clightgen` generates from the C files; `src/proof/`: the proofs of the 44 specs.
 - [SPECS.md](SPECS.md), [CONTRACT.md](CONTRACT.md), [CHECK.md](CHECK.md) (the checks run before any proof),
-  [PROMISES.md](PROMISES.md); `docs/`: notes on fixes F9-F12 and the scripts that generate `laws.v`.
+  [PROMISES.md](PROMISES.md); `docs/`: notes on fixes F9-F12 of the October patch, and the scripts that generate `laws.v`.
 
 ## Licence
 

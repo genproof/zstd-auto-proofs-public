@@ -1,0 +1,1 @@
+# nothing is suppressed: memcpy goes through memmove in the harness (build.sh)

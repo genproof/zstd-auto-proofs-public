@@ -132,7 +132,6 @@ struct ZSTD_DCtx_s
     ZSTD_entropyDTables_t entropy;
     U32 workspace[HUF_DECOMPRESS_WORKSPACE_SIZE_U32];   /* space needed when building huffman tables */
     const void* previousDstEnd;   /* detect continuity */
-    int gpDictCopy;               /* genproof: previousDstEnd is the end of zstd's own copy of a dictionary */
     const void* prefixStart;      /* start of current segment */
     const void* virtualStart;     /* virtual start of previous segment if it was just before current one */
     const void* dictEnd;          /* end of previous segment */
@@ -155,6 +154,7 @@ struct ZSTD_DCtx_s
     size_t rleSize;
     size_t staticSize;
     int isFrameDecompression;
+    int gpDictCopy;               /* genproof: previousDstEnd is the end of zstd's own copy of a dictionary; in padding */
 #if DYNAMIC_BMI2
     int bmi2;                     /* == 1 if the CPU supports BMI2 and 0 otherwise when CPU state
                                    * is cached per context. Never read this directly: use ZSTD_DCtx_get_bmi2(),
@@ -209,9 +209,7 @@ struct ZSTD_DCtx_s
 #endif
 
     /* Tracing */
-#if ZSTD_TRACE
-    ZSTD_TraceCtx traceCtx;
-#endif
+    unsigned long long traceCtx;   /* genproof: was ZSTD_TraceCtx, under #if ZSTD_TRACE */
 };  /* typedef'd to ZSTD_DCtx within "zstd.h" */
 
 /**

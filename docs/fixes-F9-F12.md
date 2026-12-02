@@ -1,5 +1,9 @@
 # Fixes F9, F10, F11 and F12
 
+**These notes describe the earlier patch, of October 2026.** In the current code F10 and F11 are in Patch 2
+(`patch/fixes.py`), and the edits for F9 and F12 are in Patch 1 (`GP_DIFF`, and no `NULL + 0`); see
+[CONTRACT.md](../CONTRACT.md).
+
 Proving the 25 short specs exposed expressions that CompCert's C semantics leaves undefined, or that VST cannot
 type (F9, F10, F12), reached by uses of the API that zstd.h allows, and needed a loop bound (F11). Wherever such an
 expression can be reached, `harness_safe` is false. The specs stay as they are. `patch/fixes3.py` (F9, F10),

@@ -1,5 +1,10 @@
 # Changes to zstd's decoder
 
+**This file describes the earlier patch, of October 2026.** The code is now built in two stages, Patch 1 and Patch 2
+(C2 and C3); [CONTRACT.md](../CONTRACT.md) lists their changes and [testing/README.md](../testing/README.md) has the
+tests. Patch 1 and Patch 2 use `zstdpatch.py`, `vstpatch.py`, `lawhooks.py`, `asserts.py`, `fixes.py` and
+`proofneeds.py`; `fixes2.py` to `fixes5.py` below are gone, their changes moved into those scripts.
+
 `lib/` holds zstd 01b7154f1172 with the changes described here. The scripts in this directory made them, in this
 order: `zstdpatch.py`, `vstpatch.py`, `fixes.py`, `fixes2.py`, `fixes3.py`, `fixes4.py`, `fixes5.py`,
 `lawhooks.py`. They edit files in place, so do not run them on this tree. Many changed lines carry a comment with

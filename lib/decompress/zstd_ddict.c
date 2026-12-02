@@ -63,8 +63,7 @@ void ZSTD_copyDDictParameters(ZSTD_DCtx* dctx, const ZSTD_DDict* ddict)
     dctx->dictID = ddict->dictID;
     dctx->prefixStart = ddict->dictContent;
     dctx->virtualStart = ddict->dictContent;
-    dctx->dictEnd = ddict->dictSize != 0 ? (const BYTE*)ddict->dictContent + ddict->dictSize
-                                         : (const BYTE*)ddict->dictContent;   /* F12: was dictContent + dictSize (NULL + 0) */
+    dctx->dictEnd = ddict->dictSize != 0 ? (const BYTE*)ddict->dictContent + ddict->dictSize : (const BYTE*)ddict->dictContent;   /* genproof: was the sum, NULL + 0 when empty */
     dctx->previousDstEnd = dctx->dictEnd;
     dctx->gpDictCopy = ddict->dictBuffer != NULL;   /* genproof: a dictionary made by copy */
 #ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
@@ -164,16 +163,6 @@ ZSTD_DDict* ZSTD_createDDict_advancedP(const void* dict, size_t dictSize,   /* g
         return ddict;
     }
 }
-
-#ifndef GP_NO_STRUCT_API   /* genproof: a struct parameter; the decoder calls ZSTD_createDDict_advancedP */
-ZSTD_DDict* ZSTD_createDDict_advanced(const void* dict, size_t dictSize,
-                                      ZSTD_dictLoadMethod_e dictLoadMethod,
-                                      ZSTD_dictContentType_e dictContentType,
-                                      ZSTD_customMem customMem)
-{
-    return ZSTD_createDDict_advancedP(dict, dictSize, dictLoadMethod, dictContentType, &customMem);
-}
-#endif
 
 /*! ZSTD_createDDict() :
 *   Create a digested dictionary, to start decompression without startup delay.

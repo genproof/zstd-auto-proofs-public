@@ -1,0 +1,196 @@
+== gcc-verified: 46 differ, 45 explained, 1 not
+FSE_buildDTable_internal                             MEM_write64
+FSE_decompress_wksp_bmi2                             BIT_initDStream, BIT_reloadDStream, FSE_decodeSymbol, FSE_decodeSymbolFast, FSE_decode_copy, MEM_write64
+FSE_readNCount_body_default                          FSE_readNCount_body
+HUF_decompress1X1_usingDTable_internal.isra.0        BIT_initDStream, BIT_reloadDStream, HUF_decompress1X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress1X2_usingDTable_internal.isra.0        BIT_initDStream, BIT_reloadDStream, HUF_decodeStreamX2, HUF_decompress1X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X1_usingDTable_internal_default.part.0 BIT_initDStream, BIT_reloadDStream, BIT_reloadDStreamFast, HUF_decompress4X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X2_usingDTable_internal_default.part.0 BIT_initDStream, BIT_reloadDStream, BIT_reloadDStreamFast, HUF_decodeStreamX2, HUF_decompress4X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_readDTableX1_wksp                                HUF_getDTableDesc, HUF_readDTableX1_wksp, MEM_write64
+HUF_readDTableX2_wksp                                HUF_buildDEltX2, HUF_fillDTableX2ForWeight, HUF_fillDTableX2Level2, HUF_getDTableDesc, HUF_readDTableX2_wksp
+ZSTD_DCtx_loadDictionary                             ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_loadDictionary_advanced                    ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_loadDictionary_byReference                 ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_refDDict                                   ZSTD_DCtx_refDDict, ZSTD_DDictHashSet_addDDict, ZSTD_DDictHashSet_expand, ZSTD_createDDictHashSet, ZSTD_customCallocP, ZSTD_customFreeP, ZSTD_customMallocP
+ZSTD_DCtx_refPrefix                                  ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_refPrefix_advanced                         ZSTD_DCtx_loadDictionary_advanced
+ZSTD_XXH64_update                                    XXH64_update
+ZSTD_buildFSETable_body_default.isra.0               MEM_write64
+ZSTD_checkContinuity                                 ZSTD_checkContinuity
+ZSTD_createDCtx                                      ZSTD_createDCtx, ZSTD_createDCtx_internal, ZSTD_customMallocP, ZSTD_customMem_copy
+ZSTD_createDDict                                     ZSTD_createDDict, ZSTD_createDDict_advancedP, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_freeDDict, ZSTD_initDDict_internal
+ZSTD_createDDict_byReference                         ZSTD_createDDict_advancedP, ZSTD_createDDict_byReference, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_freeDDict, ZSTD_initDDict_internal
+ZSTD_createDStream                                   ZSTD_createDCtx_internal, ZSTD_createDStream, ZSTD_customMallocP, ZSTD_customMem_copy
+ZSTD_decodeSeqHeaders                                MEM_write64, ZSTD_decodeSeqHeaders
+ZSTD_decompress                                      ZSTD_createDCtx_internal, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_decompress, ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame ...
+ZSTD_decompressBegin_usingDict                       ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_decompressBlock                                 BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressBlock_deprecated                      BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressBlock_internal                        BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressContinue.part.0                       UNEXPLAINED (ZSTD_decompressContinue)
+ZSTD_decompressMultiFrame                            ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_gpRangesMeet, ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_decompressSequencesLong_default.constprop.0     BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequencesLong_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequencesSplitLitBuffer_default.constprop.0 BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_bodySplitLitBuffer, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequences_default.constprop.0         BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_overlapCopy8 ...
+ZSTD_decompressStream                                ZSTD_checkOutBuffer, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_decompressStream ...
+ZSTD_decompress_usingDict                            ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_gpRangesMeet, ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_execSequenceEnd                                 ZSTD_execSequenceEnd, ZSTD_overlapCopy8, ZSTD_safecopy, ZSTD_seqCopy
+ZSTD_execSequenceEndSplitLitBuffer                   ZSTD_execSequenceEndSplitLitBuffer, ZSTD_overlapCopy8, ZSTD_safecopy, ZSTD_safecopyDstBeforeSrc, ZSTD_seqCopy
+ZSTD_findFrameSizeInfo.constprop.0                   ZSTD_errorFrameSizeInfo, ZSTD_findFrameSizeInfo
+ZSTD_freeDCtx                                        ZSTD_customFreeP, ZSTD_customMem_copy, ZSTD_freeDCtx, ZSTD_freeDDictHashSet
+ZSTD_freeDDict                                       ZSTD_customFreeP, ZSTD_customMem_copy, ZSTD_freeDDict
+ZSTD_freeDStream                                     ZSTD_customFreeP, ZSTD_customMem_copy, ZSTD_freeDCtx, ZSTD_freeDDictHashSet
+ZSTD_initDStream_usingDDict                          ZSTD_DCtx_refDDict, ZSTD_DDictHashSet_addDDict, ZSTD_DDictHashSet_expand, ZSTD_createDDictHashSet, ZSTD_customCallocP, ZSTD_customFreeP, ZSTD_customMallocP
+ZSTD_initDStream_usingDict                           ZSTD_DCtx_loadDictionary_advanced
+ZSTD_loadDEntropy                                    ZSTD_loadDEntropy
+ZSTD_safecopy                                        ZSTD_overlapCopy8, ZSTD_safecopy
+ZSTD_safecopyDstBeforeSrc                            ZSTD_safecopyDstBeforeSrc
+== gcc-default: 54 differ, 53 explained, 1 not
+FSE_decompress_wksp_bmi2                             BIT_initDStream, BIT_reloadDStream, FSE_decodeSymbol, FSE_decodeSymbolFast, FSE_decode_copy, MEM_write64
+FSE_decompress_wksp_body_bmi2                        BIT_initDStream, BIT_reloadDStream, FSE_decodeSymbol, FSE_decodeSymbolFast, FSE_decode_copy, MEM_write64
+FSE_readNCount_body_bmi2                             FSE_readNCount_body
+FSE_readNCount_body_default                          FSE_readNCount_body
+HUF_decompress1X1_usingDTable_internal_bmi2          BIT_initDStream, BIT_reloadDStream, HUF_decompress1X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress1X1_usingDTable_internal_default       BIT_initDStream, BIT_reloadDStream, HUF_decompress1X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress1X2_usingDTable_internal_bmi2          BIT_initDStream, BIT_reloadDStream, HUF_decodeStreamX2, HUF_decompress1X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress1X2_usingDTable_internal_default       BIT_initDStream, BIT_reloadDStream, HUF_decodeStreamX2, HUF_decompress1X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X1_usingDTable_internal_bmi2          BIT_initDStream, BIT_reloadDStream, BIT_reloadDStreamFast, HUF_decompress4X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X1_usingDTable_internal_default.part.0 BIT_initDStream, BIT_reloadDStream, BIT_reloadDStreamFast, HUF_decompress4X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X1_usingDTable_internal_fast          BIT_reloadDStream, HUF_DecompressFastArgs_init, HUF_getDTableDesc, HUF_getDTableLog
+HUF_decompress4X2_usingDTable_internal_bmi2          BIT_initDStream, BIT_reloadDStream, BIT_reloadDStreamFast, HUF_decodeStreamX2, HUF_decompress4X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X2_usingDTable_internal_default.part.0 BIT_initDStream, BIT_reloadDStream, BIT_reloadDStreamFast, HUF_decodeStreamX2, HUF_decompress4X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X2_usingDTable_internal_fast          BIT_reloadDStream, HUF_DecompressFastArgs_init, HUF_decodeStreamX2, HUF_getDTableDesc, HUF_getDTableLog
+HUF_readDTableX2_wksp                                HUF_buildDEltX2, HUF_fillDTableX2ForWeight, HUF_fillDTableX2Level2, HUF_getDTableDesc, HUF_readDTableX2_wksp
+ZSTD_DCtx_loadDictionary                             ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_loadDictionary_advanced                    ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_loadDictionary_byReference                 ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_refDDict                                   ZSTD_DCtx_refDDict, ZSTD_DDictHashSet_addDDict, ZSTD_DDictHashSet_expand, ZSTD_createDDictHashSet, ZSTD_customCallocP, ZSTD_customFreeP, ZSTD_customMallocP
+ZSTD_DCtx_refPrefix                                  ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_refPrefix_advanced                         ZSTD_DCtx_loadDictionary_advanced
+ZSTD_XXH64_update                                    XXH64_update
+ZSTD_checkContinuity                                 ZSTD_checkContinuity
+ZSTD_createDCtx                                      ZSTD_createDCtx, ZSTD_createDCtx_internal, ZSTD_customMallocP, ZSTD_customMem_copy
+ZSTD_createDDict                                     ZSTD_createDDict, ZSTD_createDDict_advancedP, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_freeDDict, ZSTD_initDDict_internal
+ZSTD_createDDict_byReference                         ZSTD_createDDict_advancedP, ZSTD_createDDict_byReference, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_freeDDict, ZSTD_initDDict_internal
+ZSTD_createDStream                                   ZSTD_createDCtx_internal, ZSTD_createDStream, ZSTD_customMallocP, ZSTD_customMem_copy
+ZSTD_decodeSeqHeaders                                MEM_write64, ZSTD_decodeSeqHeaders
+ZSTD_decompress                                      ZSTD_createDCtx_internal, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_decompress, ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame ...
+ZSTD_decompressBegin_usingDict                       ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_decompressBlock                                 BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressBlock_deprecated                      BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressBlock_internal                        BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressContinue.part.0                       UNEXPLAINED (ZSTD_decompressContinue)
+ZSTD_decompressMultiFrame                            ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_gpRangesMeet, ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_decompressSequencesLong_bmi2.constprop.0        BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequencesLong_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequencesLong_default.constprop.0     BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequencesLong_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequencesSplitLitBuffer_bmi2.constprop.0 BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_bodySplitLitBuffer, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequencesSplitLitBuffer_default.constprop.0 BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_bodySplitLitBuffer, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequences_bmi2.constprop.0            BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_overlapCopy8 ...
+ZSTD_decompressSequences_default.constprop.0         BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_overlapCopy8 ...
+ZSTD_decompressStream                                ZSTD_checkOutBuffer, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_decompressStream ...
+ZSTD_decompress_usingDict                            ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_gpRangesMeet, ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_execSequenceEnd                                 ZSTD_execSequenceEnd, ZSTD_overlapCopy8, ZSTD_safecopy, ZSTD_seqCopy
+ZSTD_execSequenceEndSplitLitBuffer                   ZSTD_execSequenceEndSplitLitBuffer, ZSTD_overlapCopy8, ZSTD_safecopy, ZSTD_safecopyDstBeforeSrc, ZSTD_seqCopy
+ZSTD_findFrameSizeInfo.constprop.0                   ZSTD_errorFrameSizeInfo, ZSTD_findFrameSizeInfo
+ZSTD_freeDCtx                                        ZSTD_customFreeP, ZSTD_customMem_copy, ZSTD_freeDCtx, ZSTD_freeDDictHashSet
+ZSTD_freeDDict                                       ZSTD_customFreeP, ZSTD_customMem_copy, ZSTD_freeDDict
+ZSTD_freeDStream                                     ZSTD_customFreeP, ZSTD_customMem_copy, ZSTD_freeDCtx, ZSTD_freeDDictHashSet
+ZSTD_initDStream_usingDDict                          ZSTD_DCtx_refDDict, ZSTD_DDictHashSet_addDDict, ZSTD_DDictHashSet_expand, ZSTD_createDDictHashSet, ZSTD_customCallocP, ZSTD_customFreeP, ZSTD_customMallocP
+ZSTD_initDStream_usingDict                           ZSTD_DCtx_loadDictionary_advanced
+ZSTD_loadDEntropy                                    ZSTD_loadDEntropy
+ZSTD_safecopy                                        ZSTD_overlapCopy8, ZSTD_safecopy
+ZSTD_safecopyDstBeforeSrc                            ZSTD_safecopyDstBeforeSrc
+== clang-verified: 39 differ, 39 explained, 0 not
+BIT_initDStream                                      BIT_initDStream
+BIT_initDStream                                      BIT_initDStream
+FSE_decompress_wksp_bmi2                             BIT_initDStream, BIT_reloadDStream, FSE_decodeSymbol, FSE_decodeSymbolFast, FSE_decode_copy, MEM_write64
+FSE_initDState                                       BIT_reloadDStream
+FSE_readNCount_bmi2                                  FSE_readNCount_body
+HUF_decompress1X1_usingDTable_internal               BIT_initDStream, BIT_reloadDStream, HUF_decompress1X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress1X2_usingDTable_internal               BIT_initDStream, BIT_reloadDStream, HUF_decodeStreamX2, HUF_decompress1X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X1_usingDTable_internal               BIT_reloadDStream, HUF_DecompressFastArgs_init, HUF_decompress4X1_usingDTable_internal, HUF_getDTableDesc, HUF_getDTableLog
+HUF_decompress4X2_usingDTable_internal               BIT_reloadDStream, HUF_DecompressFastArgs_init, HUF_decodeStreamX2, HUF_decompress4X2_usingDTable_internal, HUF_getDTableDesc, HUF_getDTableLog
+HUF_readDTableX1_wksp                                HUF_getDTableDesc, HUF_readDTableX1_wksp, MEM_write64
+HUF_readDTableX2_wksp                                HUF_buildDEltX2, HUF_fillDTableX2ForWeight, HUF_fillDTableX2Level2, HUF_getDTableDesc, HUF_readDTableX2_wksp
+ZSTD_DCtx_loadDictionary                             ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_loadDictionary_advanced                    ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_loadDictionary_byReference                 ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_refDDict                                   ZSTD_DCtx_refDDict, ZSTD_DDictHashSet_addDDict, ZSTD_DDictHashSet_expand, ZSTD_createDDictHashSet, ZSTD_customCallocP, ZSTD_customFreeP, ZSTD_customMallocP
+ZSTD_DCtx_refPrefix                                  ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_refPrefix_advanced                         ZSTD_DCtx_loadDictionary_advanced
+ZSTD_XXH64_update                                    XXH64_update
+ZSTD_checkContinuity                                 ZSTD_checkContinuity
+ZSTD_createDCtx                                      ZSTD_createDCtx, ZSTD_createDCtx_internal, ZSTD_customMallocP, ZSTD_customMem_copy
+ZSTD_createDDict                                     ZSTD_createDDict, ZSTD_createDDict_advancedP, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_freeDDict, ZSTD_initDDict_internal
+ZSTD_createDDict_byReference                         ZSTD_createDDict_advancedP, ZSTD_createDDict_byReference, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_freeDDict, ZSTD_initDDict_internal
+ZSTD_createDStream                                   ZSTD_createDCtx_internal, ZSTD_createDStream, ZSTD_customMallocP, ZSTD_customMem_copy
+ZSTD_decodeSeqHeaders                                MEM_write64, ZSTD_decodeSeqHeaders
+ZSTD_decompress                                      ZSTD_createDCtx_internal, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_decompress, ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame ...
+ZSTD_decompressBegin_usingDict                       ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_decompressBlock                                 BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressBlock_deprecated                      BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressBlock_internal                        BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressMultiFrame                            ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_gpRangesMeet, ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_decompressSequences                             BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_overlapCopy8 ...
+ZSTD_decompressSequencesSplitLitBuffer               BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_bodySplitLitBuffer, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressStream                                ZSTD_checkOutBuffer, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_decompressStream ...
+ZSTD_execSequenceEnd                                 ZSTD_execSequenceEnd, ZSTD_overlapCopy8, ZSTD_safecopy, ZSTD_seqCopy
+ZSTD_execSequenceEndSplitLitBuffer                   ZSTD_execSequenceEndSplitLitBuffer, ZSTD_overlapCopy8, ZSTD_safecopy, ZSTD_safecopyDstBeforeSrc, ZSTD_seqCopy
+ZSTD_findFrameSizeInfo                               ZSTD_errorFrameSizeInfo, ZSTD_findFrameSizeInfo
+ZSTD_initDStream_usingDict                           ZSTD_DCtx_loadDictionary_advanced
+ZSTD_loadDEntropy                                    ZSTD_loadDEntropy
+ZSTD_safecopy                                        ZSTD_overlapCopy8, ZSTD_safecopy
+== clang-default: 53 differ, 53 explained, 0 not
+BIT_initDStream                                      BIT_initDStream
+BIT_initDStream                                      BIT_initDStream
+FSE_decompress_wksp_bmi2                             BIT_initDStream, BIT_reloadDStream, FSE_decodeSymbol, FSE_decodeSymbolFast, FSE_decode_copy, MEM_write64
+FSE_decompress_wksp_body_bmi2                        BIT_initDStream, BIT_reloadDStream, FSE_decodeSymbol, FSE_decodeSymbolFast, FSE_decode_copy, MEM_write64
+FSE_initDState                                       BIT_reloadDStream
+FSE_readNCount_bmi2                                  FSE_readNCount_body
+FSE_readNCount_body_bmi2                             FSE_readNCount_body
+HUF_decompress1X1_usingDTable_internal               BIT_initDStream, BIT_reloadDStream, HUF_decompress1X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress1X1_usingDTable_internal_bmi2          BIT_initDStream, BIT_reloadDStream, HUF_decompress1X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress1X2_usingDTable_internal               BIT_initDStream, BIT_reloadDStream, HUF_decodeStreamX2, HUF_decompress1X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress1X2_usingDTable_internal_bmi2          BIT_initDStream, BIT_reloadDStream, HUF_decodeStreamX2, HUF_decompress1X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X1_usingDTable_internal               BIT_reloadDStream, HUF_DecompressFastArgs_init, HUF_decompress4X1_usingDTable_internal, HUF_getDTableDesc, HUF_getDTableLog
+HUF_decompress4X1_usingDTable_internal_bmi2          BIT_initDStream, BIT_reloadDStream, BIT_reloadDStreamFast, HUF_decompress4X1_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X1_usingDTable_internal_fast          BIT_reloadDStream, HUF_DecompressFastArgs_init, HUF_getDTableDesc, HUF_getDTableLog
+HUF_decompress4X2_usingDTable_internal               BIT_reloadDStream, HUF_DecompressFastArgs_init, HUF_decodeStreamX2, HUF_decompress4X2_usingDTable_internal, HUF_getDTableDesc, HUF_getDTableLog
+HUF_decompress4X2_usingDTable_internal_bmi2          BIT_initDStream, BIT_reloadDStream, BIT_reloadDStreamFast, HUF_decodeStreamX2, HUF_decompress4X2_usingDTable_internal_body, HUF_getDTableDesc
+HUF_decompress4X2_usingDTable_internal_fast          BIT_reloadDStream, HUF_DecompressFastArgs_init, HUF_decodeStreamX2, HUF_getDTableDesc, HUF_getDTableLog
+HUF_readDTableX1_wksp                                HUF_getDTableDesc, HUF_readDTableX1_wksp, MEM_write64
+HUF_readDTableX2_wksp                                HUF_buildDEltX2, HUF_fillDTableX2ForWeight, HUF_fillDTableX2Level2, HUF_getDTableDesc, HUF_readDTableX2_wksp
+ZSTD_DCtx_loadDictionary                             ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_loadDictionary_advanced                    ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_loadDictionary_byReference                 ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_refDDict                                   ZSTD_DCtx_refDDict, ZSTD_DDictHashSet_addDDict, ZSTD_DDictHashSet_expand, ZSTD_createDDictHashSet, ZSTD_customCallocP, ZSTD_customFreeP, ZSTD_customMallocP
+ZSTD_DCtx_refPrefix                                  ZSTD_DCtx_loadDictionary_advanced
+ZSTD_DCtx_refPrefix_advanced                         ZSTD_DCtx_loadDictionary_advanced
+ZSTD_XXH64_update                                    XXH64_update
+ZSTD_checkContinuity                                 ZSTD_checkContinuity
+ZSTD_createDCtx                                      ZSTD_createDCtx, ZSTD_createDCtx_internal, ZSTD_customMallocP, ZSTD_customMem_copy
+ZSTD_createDDict                                     ZSTD_createDDict, ZSTD_createDDict_advancedP, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_freeDDict, ZSTD_initDDict_internal
+ZSTD_createDDict_byReference                         ZSTD_createDDict_advancedP, ZSTD_createDDict_byReference, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_freeDDict, ZSTD_initDDict_internal
+ZSTD_createDStream                                   ZSTD_createDCtx_internal, ZSTD_createDStream, ZSTD_customMallocP, ZSTD_customMem_copy
+ZSTD_decodeSeqHeaders                                MEM_write64, ZSTD_decodeSeqHeaders
+ZSTD_decompress                                      ZSTD_createDCtx_internal, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_customMem_copy, ZSTD_decompress, ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame ...
+ZSTD_decompressBegin_usingDict                       ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_decompressBlock                                 BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressBlock_deprecated                      BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressBlock_internal                        BIT_initDStream, BIT_reloadDStream, MEM_write64, ZSTD_checkContinuity, ZSTD_decodeSeqHeaders, ZSTD_decodeSequence, ZSTD_decompressBlock_internal ...
+ZSTD_decompressMultiFrame                            ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_gpRangesMeet, ZSTD_loadDEntropy, ZSTD_refDictContent
+ZSTD_decompressSequences                             BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_overlapCopy8 ...
+ZSTD_decompressSequencesLong                         BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequencesLong_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequencesLong_bmi2                    BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequencesLong_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequencesSplitLitBuffer               BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_bodySplitLitBuffer, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequencesSplitLitBuffer_bmi2          BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_bodySplitLitBuffer, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_execSequenceEndSplitLitBuffer ...
+ZSTD_decompressSequences_bmi2                        BIT_initDStream, BIT_reloadDStream, ZSTD_decodeSequence, ZSTD_decompressSequences_body, ZSTD_execSequence, ZSTD_execSequenceEnd, ZSTD_overlapCopy8 ...
+ZSTD_decompressStream                                ZSTD_checkOutBuffer, ZSTD_customFreeP, ZSTD_customMallocP, ZSTD_decompressBegin_usingDDict, ZSTD_decompressFrame, ZSTD_decompressMultiFrame, ZSTD_decompressStream ...
+ZSTD_decompressionMargin                             ZSTD_decompressionMargin, ZSTD_errorFrameSizeInfo, ZSTD_findFrameSizeInfo
+ZSTD_execSequenceEnd                                 ZSTD_execSequenceEnd, ZSTD_overlapCopy8, ZSTD_safecopy, ZSTD_seqCopy
+ZSTD_execSequenceEndSplitLitBuffer                   ZSTD_execSequenceEndSplitLitBuffer, ZSTD_overlapCopy8, ZSTD_safecopy, ZSTD_safecopyDstBeforeSrc, ZSTD_seqCopy
+ZSTD_findDecompressedSize                            ZSTD_errorFrameSizeInfo, ZSTD_findFrameCompressedSize_advanced, ZSTD_findFrameSizeInfo
+ZSTD_findFrameSizeInfo                               ZSTD_errorFrameSizeInfo, ZSTD_findFrameSizeInfo
+ZSTD_initDStream_usingDict                           ZSTD_DCtx_loadDictionary_advanced
+ZSTD_loadDEntropy                                    ZSTD_loadDEntropy
+ZSTD_safecopy                                        ZSTD_overlapCopy8, ZSTD_safecopy

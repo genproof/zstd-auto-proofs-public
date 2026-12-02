@@ -228,6 +228,9 @@ void ZSTD_wildcopy(void* dst, const void* src, size_t length, ZSTD_overlap_e con
             COPY8(op, ip);
         } while (op < oend);
     } else {
+#if DEBUGLEVEL >= 1
+        assert((BYTE*)dst - (const BYTE*)src >= WILDCOPY_VECLEN || (BYTE*)dst - (const BYTE*)src <= -WILDCOPY_VECLEN);
+#endif
         /* Separate out the first COPY16() call because the copy length is
          * almost certain to be short, so the branches have different
          * probabilities. Since it is almost certain to be short, only do

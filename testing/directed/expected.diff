@@ -1,0 +1,72 @@
+---- first tree to second
+1,3c1,2
+< heap-use-after-free
+< SUMMARY: AddressSanitizer: heap-use-after-free
+< mode 1: error Data corruption detected
+---
+> mode 0: error Data corruption detected
+> mode 1: 17498 bytes, frame 1 right, frame 2 right
+5,8c4,7
+< F2 frame, 0 bytes held: hint 9 ok
+< F2 frame, 1 bytes held: hint 8 ok
+< F2 frame, 2 bytes held: hint 7 ok
+< F2 frame, 3 bytes held: hint 6 ok
+---
+> F2 frame, 0 bytes held: hint 8 ok
+> F2 frame, 1 bytes held: hint 7 ok
+> F2 frame, 2 bytes held: hint 6 ok
+> F2 frame, 3 bytes held: hint 5 ok
+13,20c12,19
+< F2 skippable, 0 bytes held: hint 9 ok
+< F2 skippable, 1 bytes held: hint 8 ok
+< F2 skippable, 2 bytes held: hint 7 ok
+< F2 skippable, 3 bytes held: hint 6 ok
+< F2 skippable, 4 bytes held: hint 5 ok
+< F2 skippable, 5 bytes held: hint 6 ok
+< F2 skippable, 6 bytes held: hint 5 ok
+< F2 skippable, 7 bytes held: hint 4 ok
+---
+> F2 skippable, 0 bytes held: hint 8 ok
+> F2 skippable, 1 bytes held: hint 7 ok
+> F2 skippable, 2 bytes held: hint 6 ok
+> F2 skippable, 3 bytes held: hint 5 ok
+> F2 skippable, 4 bytes held: hint 1 ok
+> F2 skippable, 5 bytes held: hint 3 ok
+> F2 skippable, 6 bytes held: hint 2 ok
+> F2 skippable, 7 bytes held: hint 1 ok
+31,32c30,31
+< F5 all bytes there (2^32+7):     Unsupported frame parameter 0
+< F5 one-shot, all bytes there:    Unsupported frame parameter 0
+---
+> F5 all bytes there (2^32+7):     ok 4294967303
+> F5 one-shot, all bytes there:    ok 0
+35,36c34,35
+< F7 raw block of 20, declared 10, room 100: Data corruption detected                 pos 0, bytes changed 20
+< F7 raw block of 20, declared 10, room  20: Data corruption detected                 pos 0, bytes changed 20
+---
+> F7 raw block of 20, declared 10, room 100: Destination buffer is too small          pos 0, bytes changed 0
+> F7 raw block of 20, declared 10, room  20: Destination buffer is too small          pos 0, bytes changed 0
+39,40c38,39
+< F7 RLE block of 20, declared 10, room 100: Data corruption detected                 pos 0, bytes changed 20
+< F7 RLE block of 20, declared 10, room  20: Data corruption detected                 pos 0, bytes changed 20
+---
+> F7 RLE block of 20, declared 10, room 100: Destination buffer is too small          pos 0, bytes changed 0
+> F7 RLE block of 20, declared 10, room  20: Destination buffer is too small          pos 0, bytes changed 0
+43,50c42,49
+< F8 heap       after the big frame: ok, size 1537832
+< F8 heap       after 100 small frames: size 1537832
+< F8 heap       after the reset: ok, size 1537832
+< F8 heap       size changes at frame 27 after the reset: 1537832 to 100136
+< F8 static     after the big frame: ok, size 1537832
+< F8 static     after 100 small frames: size 1537832
+< F8 static     after the reset: ok, size 1537832
+< F8 static     size changes at frame 27 after the reset: 1537832 to 100136
+---
+> F8 heap       after the big frame: ok, size 1537840
+> F8 heap       after 100 small frames: size 1537840
+> F8 heap       after the reset: ok, size 95984
+> F8 heap       size changes at frame 0 after the reset: 95984 to 100144
+> F8 static     after the big frame: ok, size 1537840
+> F8 static     after 100 small frames: size 1537840
+> F8 static     after the reset: ok, size 1537840
+> F8 static     size changes at frame 27 after the reset: 1537840 to 100144

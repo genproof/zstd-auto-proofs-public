@@ -309,7 +309,6 @@ Definition _ZSTD_decompress_usingDict : ident := $"ZSTD_decompress_usingDict".
 Definition _ZSTD_decompressionMargin : ident := $"ZSTD_decompressionMargin".
 Definition _ZSTD_defaultCMem : ident := $"ZSTD_defaultCMem".
 Definition _ZSTD_did_fieldSize : ident := $"ZSTD_did_fieldSize".
-Definition _ZSTD_emptyBuffer : ident := $"ZSTD_emptyBuffer".
 Definition _ZSTD_errorFrameSizeInfo : ident := $"ZSTD_errorFrameSizeInfo".
 Definition _ZSTD_estimateDCtxSize : ident := $"ZSTD_estimateDCtxSize".
 Definition _ZSTD_estimateDDictSize : ident := $"ZSTD_estimateDDictSize".
@@ -343,6 +342,7 @@ Definition _ZSTD_getFrameHeader : ident := $"ZSTD_getFrameHeader".
 Definition _ZSTD_getFrameHeader_advanced : ident := $"ZSTD_getFrameHeader_advanced".
 Definition _ZSTD_getOffsetInfo : ident := $"ZSTD_getOffsetInfo".
 Definition _ZSTD_getcBlockSize : ident := $"ZSTD_getcBlockSize".
+Definition _ZSTD_gpRangesMeet : ident := $"ZSTD_gpRangesMeet".
 Definition _ZSTD_highbit32 : ident := $"ZSTD_highbit32".
 Definition _ZSTD_inBuffer_s : ident := $"ZSTD_inBuffer_s".
 Definition _ZSTD_initDCtx_internal : ident := $"ZSTD_initDCtx_internal".
@@ -759,6 +759,7 @@ Definition _frameType : ident := $"frameType".
 Definition _fseEntropy : ident := $"fseEntropy".
 Definition _g_debuglevel : ident := $"g_debuglevel".
 Definition _gpDictCopy : ident := $"gpDictCopy".
+Definition _gpRangesMeet : ident := $"gpRangesMeet".
 Definition _gp_info : ident := $"gp_info".
 Definition _gp_seq : ident := $"gp_seq".
 Definition _gp_sequence : ident := $"gp_sequence".
@@ -883,6 +884,7 @@ Definition _ll0 : ident := $"ll0".
 Definition _llBits : ident := $"llBits".
 Definition _llDInfo : ident := $"llDInfo".
 Definition _llhSize : ident := $"llhSize".
+Definition _loadDDict : ident := $"loadDDict".
 Definition _loadedSize : ident := $"loadedSize".
 Definition _longOffsetShare : ident := $"longOffsetShare".
 Definition _longOffsets : ident := $"longOffsets".
@@ -1163,6 +1165,7 @@ Definition _totalDstSize : ident := $"totalDstSize".
 Definition _totalHistorySize : ident := $"totalHistorySize".
 Definition _total_len : ident := $"total_len".
 Definition _total_len_32 : ident := $"total_len_32".
+Definition _traceCtx : ident := $"traceCtx".
 Definition _type : ident := $"type".
 Definition _u : ident := $"u".
 Definition _uPosition : ident := $"uPosition".
@@ -1306,9 +1309,24 @@ Definition _t'185 : ident := 312%positive.
 Definition _t'186 : ident := 313%positive.
 Definition _t'187 : ident := 314%positive.
 Definition _t'188 : ident := 315%positive.
+Definition _t'189 : ident := 316%positive.
 Definition _t'19 : ident := 146%positive.
+Definition _t'190 : ident := 317%positive.
+Definition _t'191 : ident := 318%positive.
+Definition _t'192 : ident := 319%positive.
+Definition _t'193 : ident := 320%positive.
+Definition _t'194 : ident := 321%positive.
+Definition _t'195 : ident := 322%positive.
+Definition _t'196 : ident := 323%positive.
+Definition _t'197 : ident := 324%positive.
+Definition _t'198 : ident := 325%positive.
+Definition _t'199 : ident := 326%positive.
 Definition _t'2 : ident := 129%positive.
 Definition _t'20 : ident := 147%positive.
+Definition _t'200 : ident := 327%positive.
+Definition _t'201 : ident := 328%positive.
+Definition _t'202 : ident := 329%positive.
+Definition _t'203 : ident := 330%positive.
 Definition _t'21 : ident := 148%positive.
 Definition _t'22 : ident := 149%positive.
 Definition _t'23 : ident := 150%positive.
@@ -30157,7 +30175,7 @@ Definition f_ZSTD_createDCtx_internal := {|
   (Ssequence
     (Ssequence
       (Scall (Some _t'1)
-        (Evar _ZSTD_customCallocP (Tfunction
+        (Evar _ZSTD_customMallocP (Tfunction
                                     (tulong ::
                                      (tptr (Tstruct ___gp_ZSTD_customMem noattr)) ::
                                      nil) (tptr tvoid) cc_default))
@@ -30175,25 +30193,33 @@ Definition f_ZSTD_createDCtx_internal := {|
         Sskip)
       (Ssequence
         (Scall None
-          (Evar _ZSTD_customMem_copy (Tfunction
-                                       ((tptr (Tstruct ___gp_ZSTD_customMem noattr)) ::
-                                        (tptr (Tstruct ___gp_ZSTD_customMem noattr)) ::
-                                        nil) tvoid cc_default))
-          ((Eaddrof
-             (Efield
-               (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                 (Tstruct _ZSTD_DCtx_s noattr)) _customMem
-               (Tstruct ___gp_ZSTD_customMem noattr))
-             (tptr (Tstruct ___gp_ZSTD_customMem noattr))) ::
-           (Etempvar _customMem (tptr (Tstruct ___gp_ZSTD_customMem noattr))) ::
-           nil))
+          (Evar _memset (Tfunction ((tptr tvoid) :: tint :: tulong :: nil)
+                          (tptr tvoid) cc_default))
+          ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+           (Econst_int (Int.repr 0) tint) ::
+           (Esizeof (Tstruct _ZSTD_DCtx_s noattr) tulong) :: nil))
         (Ssequence
           (Scall None
-            (Evar _ZSTD_initDCtx_internal (Tfunction
-                                            ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                             nil) tvoid cc_default))
-            ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) :: nil))
-          (Sreturn (Some (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))))))))))
+            (Evar _ZSTD_customMem_copy (Tfunction
+                                         ((tptr (Tstruct ___gp_ZSTD_customMem noattr)) ::
+                                          (tptr (Tstruct ___gp_ZSTD_customMem noattr)) ::
+                                          nil) tvoid cc_default))
+            ((Eaddrof
+               (Efield
+                 (Ederef
+                   (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                   (Tstruct _ZSTD_DCtx_s noattr)) _customMem
+                 (Tstruct ___gp_ZSTD_customMem noattr))
+               (tptr (Tstruct ___gp_ZSTD_customMem noattr))) ::
+             (Etempvar _customMem (tptr (Tstruct ___gp_ZSTD_customMem noattr))) ::
+             nil))
+          (Ssequence
+            (Scall None
+              (Evar _ZSTD_initDCtx_internal (Tfunction
+                                              ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                               nil) tvoid cc_default))
+              ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) :: nil))
+            (Sreturn (Some (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))))))))))
 |}.
 
 Definition f_ZSTD_createDCtx_advancedP := {|
@@ -31516,7 +31542,8 @@ Definition f_readSkippableFrameSize := {|
   fn_params := ((_src, (tptr tvoid)) :: (_srcSize, tulong) :: nil);
   fn_vars := nil;
   fn_temps := ((_skippableHeaderSize, tulong) :: (_sizeU32, tuint) ::
-               (_t'1, tuint) :: nil);
+               (_skippableSize, tulong) :: (_t'2, tint) :: (_t'1, tuint) ::
+               nil);
   fn_body :=
 (Ssequence
   (Sset _skippableHeaderSize (Ecast (Econst_int (Int.repr 8) tint) tulong))
@@ -31556,35 +31583,75 @@ Definition f_readSkippableFrameSize := {|
         (Sset _sizeU32 (Etempvar _t'1 tuint)))
       (Ssequence
         (Sloop
-          (Sifthenelse (Ebinop Ogt (Etempvar _sizeU32 tuint)
-                         (Ebinop Osub (Etempvar _srcSize tulong)
-                           (Etempvar _skippableHeaderSize tulong) tulong)
-                         tint)
-            (Ssequence
-              (Sloop Sskip Sbreak)
+          (Ssequence
+            (Sifthenelse (Ebinop Olt
+                           (Ecast
+                             (Ebinop Oadd (Etempvar _sizeU32 tuint)
+                               (Econst_int (Int.repr 8) tint) tuint) tuint)
+                           (Etempvar _sizeU32 tuint) tint)
+              (Sset _t'2
+                (Ecast
+                  (Ebinop Ogt (Etempvar _sizeU32 tuint)
+                    (Ebinop Osub (Etempvar _srcSize tulong)
+                      (Etempvar _skippableHeaderSize tulong) tulong) tint)
+                  tbool))
+              (Sset _t'2 (Econst_int (Int.repr 0) tint)))
+            (Sifthenelse (Etempvar _t'2 tint)
               (Ssequence
-                (Sloop
-                  (Sifthenelse (Econst_int (Int.repr 0) tint)
-                    (Scall None
-                      (Evar __force_has_format_string (Tfunction
-                                                        ((tptr tschar) ::
-                                                         nil) tvoid
-                                                        {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                      ((Evar ___stringlit_zstd_37 (tarray tschar 1)) :: nil))
-                    Sskip)
-                  Sbreak)
+                (Sloop Sskip Sbreak)
+                (Ssequence
+                  (Sloop
+                    (Sifthenelse (Econst_int (Int.repr 0) tint)
+                      (Scall None
+                        (Evar __force_has_format_string (Tfunction
+                                                          ((tptr tschar) ::
+                                                           nil) tvoid
+                                                          {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                        ((Evar ___stringlit_zstd_37 (tarray tschar 1)) :: nil))
+                      Sskip)
+                    Sbreak)
+                  (Ssequence
+                    (Sloop Sskip Sbreak)
+                    (Ssequence
+                      (Sloop Sskip Sbreak)
+                      (Sreturn (Some (Ecast
+                                       (Eunop Oneg
+                                         (Econst_int (Int.repr 14) tint)
+                                         tint) tulong)))))))
+              Sskip))
+          Sbreak)
+        (Ssequence
+          (Sset _skippableSize
+            (Ebinop Oadd (Etempvar _skippableHeaderSize tulong)
+              (Etempvar _sizeU32 tuint) tulong))
+          (Ssequence
+            (Sloop
+              (Sifthenelse (Ebinop Ogt (Etempvar _skippableSize tulong)
+                             (Etempvar _srcSize tulong) tint)
                 (Ssequence
                   (Sloop Sskip Sbreak)
                   (Ssequence
-                    (Sloop Sskip Sbreak)
-                    (Sreturn (Some (Ecast
-                                     (Eunop Oneg
-                                       (Econst_int (Int.repr 72) tint) tint)
-                                     tulong)))))))
-            Sskip)
-          Sbreak)
-        (Sreturn (Some (Ebinop Oadd (Etempvar _skippableHeaderSize tulong)
-                         (Etempvar _sizeU32 tuint) tulong)))))))
+                    (Sloop
+                      (Sifthenelse (Econst_int (Int.repr 0) tint)
+                        (Scall None
+                          (Evar __force_has_format_string (Tfunction
+                                                            ((tptr tschar) ::
+                                                             nil) tvoid
+                                                            {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                          ((Evar ___stringlit_zstd_37 (tarray tschar 1)) :: nil))
+                        Sskip)
+                      Sbreak)
+                    (Ssequence
+                      (Sloop Sskip Sbreak)
+                      (Ssequence
+                        (Sloop Sskip Sbreak)
+                        (Sreturn (Some (Ecast
+                                         (Eunop Oneg
+                                           (Econst_int (Int.repr 72) tint)
+                                           tint) tulong)))))))
+                Sskip)
+              Sbreak)
+            (Sreturn (Some (Etempvar _skippableSize tulong)))))))))
 |}.
 
 Definition f_ZSTD_readSkippableFrame := {|
@@ -33035,6 +33102,65 @@ Definition f_ZSTD_DCtx_trace_end := {|
 Sskip
 |}.
 
+Definition f_ZSTD_gpRangesMeet := {|
+  fn_return := tint;
+  fn_callconv := cc_default;
+  fn_params := ((_ip, (tptr tuchar)) :: (_srcSize, tulong) ::
+                (_op, (tptr tuchar)) :: (_dstCapacity, tulong) :: nil);
+  fn_vars := nil;
+  fn_temps := ((_i, tulong) :: (_t'1, tint) :: nil);
+  fn_body :=
+(Ssequence
+  (Ssequence
+    (Sifthenelse (Ebinop Oeq (Etempvar _srcSize tulong)
+                   (Econst_int (Int.repr 0) tint) tint)
+      (Sset _t'1 (Econst_int (Int.repr 1) tint))
+      (Sset _t'1
+        (Ecast
+          (Ebinop Oeq (Etempvar _dstCapacity tulong)
+            (Econst_int (Int.repr 0) tint) tint) tbool)))
+    (Sifthenelse (Etempvar _t'1 tint)
+      (Sreturn (Some (Econst_int (Int.repr 0) tint)))
+      Sskip))
+  (Ssequence
+    (Ssequence
+      (Sset _i (Ecast (Econst_int (Int.repr 0) tint) tulong))
+      (Sloop
+        (Ssequence
+          (Sifthenelse (Ebinop Olt (Etempvar _i tulong)
+                         (Etempvar _dstCapacity tulong) tint)
+            Sskip
+            Sbreak)
+          (Sifthenelse (Ebinop Oeq
+                         (Ebinop Oadd (Etempvar _op (tptr tuchar))
+                           (Etempvar _i tulong) (tptr tuchar))
+                         (Etempvar _ip (tptr tuchar)) tint)
+            (Sreturn (Some (Econst_int (Int.repr 1) tint)))
+            Sskip))
+        (Sset _i
+          (Ebinop Oadd (Etempvar _i tulong) (Econst_int (Int.repr 1) tint)
+            tulong))))
+    (Ssequence
+      (Ssequence
+        (Sset _i (Ecast (Econst_int (Int.repr 0) tint) tulong))
+        (Sloop
+          (Ssequence
+            (Sifthenelse (Ebinop Olt (Etempvar _i tulong)
+                           (Etempvar _srcSize tulong) tint)
+              Sskip
+              Sbreak)
+            (Sifthenelse (Ebinop Oeq
+                           (Ebinop Oadd (Etempvar _ip (tptr tuchar))
+                             (Etempvar _i tulong) (tptr tuchar))
+                           (Etempvar _op (tptr tuchar)) tint)
+              (Sreturn (Some (Econst_int (Int.repr 1) tint)))
+              Sskip))
+          (Sset _i
+            (Ebinop Oadd (Etempvar _i tulong) (Econst_int (Int.repr 1) tint)
+              tulong))))
+      (Sreturn (Some (Econst_int (Int.repr 0) tint))))))
+|}.
+
 Definition f_ZSTD_decompressFrame := {|
   fn_return := tulong;
   fn_callconv := cc_default;
@@ -33047,28 +33173,32 @@ Definition f_ZSTD_decompressFrame := {|
   fn_temps := ((_istart, (tptr tuchar)) :: (_ip, (tptr tuchar)) ::
                (_ostart, (tptr tuchar)) :: (_oend, (tptr tuchar)) ::
                (_op, (tptr tuchar)) :: (_remainingSrcSize, tulong) ::
-               (_frameHeaderSize, tulong) :: (_err_code, tulong) ::
-               (_oBlockEnd, (tptr tuchar)) :: (_decodedSize, tulong) ::
-               (_cBlockSize, tulong) :: (_err_code__1, tulong) ::
-               (_checkCalc, tuint) :: (_checkRead, tuint) ::
-               (_t'16, tuint) :: (_t'15, tulong) :: (_t'14, tuint) ::
-               (_t'13, tulong) :: (_t'12, tulong) :: (_t'11, tulong) ::
-               (_t'10, tuint) :: (_t'9, tulong) :: (_t'8, tuint) ::
-               (_t'7, tuint) :: (_t'6, tulong) :: (_t'5, tuint) ::
-               (_t'4, tulong) :: (_t'3, tint) :: (_t'2, tint) ::
-               (_t'1, (tptr tuchar)) :: (_t'38, (tptr tvoid)) ::
-               (_t'37, tint) :: (_t'36, tulong) :: (_t'35, tint) ::
-               (_t'34, tint) :: (_t'33, tulong) :: (_t'32, tuint) ::
-               (_t'31, tint) :: (_t'30, tint) :: (_t'29, tuint) ::
-               (_t'28, tint) :: (_t'27, tulong) :: (_t'26, tulong) ::
-               (_t'25, tuint) :: (_t'24, tuchar) :: (_t'23, tint) ::
-               (_t'22, tuint) :: (_t'21, tuint) :: (_t'20, tulong) ::
-               (_t'19, tulong) :: (_t'18, tint) :: (_t'17, tuint) :: nil);
+               (_gpRangesMeet, tint) :: (_frameHeaderSize, tulong) ::
+               (_err_code, tulong) :: (_oBlockEnd, (tptr tuchar)) ::
+               (_decodedSize, tulong) :: (_cBlockSize, tulong) ::
+               (_err_code__1, tulong) :: (_checkCalc, tuint) ::
+               (_checkRead, tuint) :: (_t'25, tlong) :: (_t'24, tlong) ::
+               (_t'23, tuint) :: (_t'22, tulong) :: (_t'21, tlong) ::
+               (_t'20, tuint) :: (_t'19, tulong) :: (_t'18, tlong) ::
+               (_t'17, tulong) :: (_t'16, tlong) :: (_t'15, tulong) ::
+               (_t'14, tlong) :: (_t'13, tint) :: (_t'12, tint) ::
+               (_t'11, tuint) :: (_t'10, tulong) :: (_t'9, tuint) ::
+               (_t'8, tuint) :: (_t'7, tulong) :: (_t'6, tuint) ::
+               (_t'5, tulong) :: (_t'4, tint) :: (_t'3, tint) ::
+               (_t'2, tint) :: (_t'1, (tptr tuchar)) ::
+               (_t'47, (tptr tvoid)) :: (_t'46, tint) :: (_t'45, tulong) ::
+               (_t'44, tint) :: (_t'43, tint) :: (_t'42, tulong) ::
+               (_t'41, tuint) :: (_t'40, tint) :: (_t'39, tint) ::
+               (_t'38, tuint) :: (_t'37, tint) :: (_t'36, tulong) ::
+               (_t'35, tulong) :: (_t'34, tuint) :: (_t'33, tuchar) ::
+               (_t'32, tint) :: (_t'31, tuint) :: (_t'30, tuint) ::
+               (_t'29, tulong) :: (_t'28, tulong) :: (_t'27, tint) ::
+               (_t'26, tuint) :: nil);
   fn_body :=
 (Ssequence
   (Ssequence
-    (Sset _t'38 (Ederef (Etempvar _srcPtr (tptr (tptr tvoid))) (tptr tvoid)))
-    (Sset _istart (Ecast (Etempvar _t'38 (tptr tvoid)) (tptr tuchar))))
+    (Sset _t'47 (Ederef (Etempvar _srcPtr (tptr (tptr tvoid))) (tptr tvoid)))
+    (Sset _istart (Ecast (Etempvar _t'47 (tptr tvoid)) (tptr tuchar))))
   (Ssequence
     (Sset _ip (Etempvar _istart (tptr tuchar)))
     (Ssequence
@@ -33091,642 +33221,171 @@ Definition f_ZSTD_decompressFrame := {|
             (Sset _remainingSrcSize
               (Ederef (Etempvar _srcSizePtr (tptr tulong)) tulong))
             (Ssequence
-              (Sloop Sskip Sbreak)
               (Ssequence
-                (Sloop
-                  (Ssequence
+                (Scall (Some _t'2)
+                  (Evar _ZSTD_gpRangesMeet (Tfunction
+                                             ((tptr tuchar) :: tulong ::
+                                              (tptr tuchar) :: tulong :: nil)
+                                             tint cc_default))
+                  ((Etempvar _ip (tptr tuchar)) ::
+                   (Etempvar _remainingSrcSize tulong) ::
+                   (Etempvar _ostart (tptr tuchar)) ::
+                   (Etempvar _dstCapacity tulong) :: nil))
+                (Sset _gpRangesMeet (Etempvar _t'2 tint)))
+              (Ssequence
+                (Sloop Sskip Sbreak)
+                (Ssequence
+                  (Sloop
                     (Ssequence
-                      (Sset _t'37
-                        (Efield
-                          (Ederef
-                            (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                            (Tstruct _ZSTD_DCtx_s noattr)) _format tint))
-                      (Sifthenelse (Ebinop Oeq (Etempvar _t'37 tint)
-                                     (Econst_int (Int.repr 0) tint) tint)
-                        (Sset _t'2
-                          (Ecast (Econst_int (Int.repr 6) tint) tint))
-                        (Sset _t'2
-                          (Ecast (Econst_int (Int.repr 2) tint) tint))))
-                    (Ssequence
-                      (Sset _t'36 (Evar _ZSTD_blockHeaderSize tulong))
-                      (Sifthenelse (Ebinop Olt
-                                     (Etempvar _remainingSrcSize tulong)
-                                     (Ebinop Oadd (Etempvar _t'2 tint)
-                                       (Etempvar _t'36 tulong) tulong) tint)
-                        (Ssequence
-                          (Sloop Sskip Sbreak)
+                      (Ssequence
+                        (Sset _t'46
+                          (Efield
+                            (Ederef
+                              (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                              (Tstruct _ZSTD_DCtx_s noattr)) _format tint))
+                        (Sifthenelse (Ebinop Oeq (Etempvar _t'46 tint)
+                                       (Econst_int (Int.repr 0) tint) tint)
+                          (Sset _t'3
+                            (Ecast (Econst_int (Int.repr 6) tint) tint))
+                          (Sset _t'3
+                            (Ecast (Econst_int (Int.repr 2) tint) tint))))
+                      (Ssequence
+                        (Sset _t'45 (Evar _ZSTD_blockHeaderSize tulong))
+                        (Sifthenelse (Ebinop Olt
+                                       (Etempvar _remainingSrcSize tulong)
+                                       (Ebinop Oadd (Etempvar _t'3 tint)
+                                         (Etempvar _t'45 tulong) tulong)
+                                       tint)
                           (Ssequence
-                            (Sloop
-                              (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                (Scall None
-                                  (Evar __force_has_format_string (Tfunction
+                            (Sloop Sskip Sbreak)
+                            (Ssequence
+                              (Sloop
+                                (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                  (Scall None
+                                    (Evar __force_has_format_string (Tfunction
                                                                     ((tptr tschar) ::
                                                                     nil)
                                                                     tvoid
                                                                     {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                  ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                   nil))
-                                Sskip)
-                              Sbreak)
-                            (Ssequence
-                              (Sloop Sskip Sbreak)
+                                    ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                     nil))
+                                  Sskip)
+                                Sbreak)
                               (Ssequence
                                 (Sloop Sskip Sbreak)
-                                (Sreturn (Some (Ecast
-                                                 (Eunop Oneg
-                                                   (Econst_int (Int.repr 72) tint)
-                                                   tint) tulong)))))))
-                        Sskip)))
-                  Sbreak)
-                (Ssequence
+                                (Ssequence
+                                  (Sloop Sskip Sbreak)
+                                  (Sreturn (Some (Ecast
+                                                   (Eunop Oneg
+                                                     (Econst_int (Int.repr 72) tint)
+                                                     tint) tulong)))))))
+                          Sskip)))
+                    Sbreak)
                   (Ssequence
                     (Ssequence
                       (Ssequence
                         (Ssequence
-                          (Sset _t'35
-                            (Efield
-                              (Ederef
-                                (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                (Tstruct _ZSTD_DCtx_s noattr)) _format tint))
-                          (Sifthenelse (Ebinop Oeq (Etempvar _t'35 tint)
-                                         (Econst_int (Int.repr 0) tint) tint)
-                            (Sset _t'3
-                              (Ecast (Econst_int (Int.repr 5) tint) tint))
-                            (Sset _t'3
-                              (Ecast (Econst_int (Int.repr 1) tint) tint))))
-                        (Ssequence
-                          (Sset _t'34
-                            (Efield
-                              (Ederef
-                                (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                (Tstruct _ZSTD_DCtx_s noattr)) _format tint))
-                          (Scall (Some _t'4)
-                            (Evar _ZSTD_frameHeaderSize_internal (Tfunction
-                                                                   ((tptr tvoid) ::
+                          (Ssequence
+                            (Sset _t'44
+                              (Efield
+                                (Ederef
+                                  (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                  (Tstruct _ZSTD_DCtx_s noattr)) _format
+                                tint))
+                            (Sifthenelse (Ebinop Oeq (Etempvar _t'44 tint)
+                                           (Econst_int (Int.repr 0) tint)
+                                           tint)
+                              (Sset _t'4
+                                (Ecast (Econst_int (Int.repr 5) tint) tint))
+                              (Sset _t'4
+                                (Ecast (Econst_int (Int.repr 1) tint) tint))))
+                          (Ssequence
+                            (Sset _t'43
+                              (Efield
+                                (Ederef
+                                  (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                  (Tstruct _ZSTD_DCtx_s noattr)) _format
+                                tint))
+                            (Scall (Some _t'5)
+                              (Evar _ZSTD_frameHeaderSize_internal (Tfunction
+                                                                    ((tptr tvoid) ::
                                                                     tulong ::
                                                                     tint ::
                                                                     nil)
-                                                                   tulong
-                                                                   cc_default))
-                            ((Etempvar _ip (tptr tuchar)) ::
-                             (Etempvar _t'3 tint) :: (Etempvar _t'34 tint) ::
-                             nil))))
-                      (Sset _frameHeaderSize (Etempvar _t'4 tulong)))
-                    (Ssequence
+                                                                    tulong
+                                                                    cc_default))
+                              ((Etempvar _ip (tptr tuchar)) ::
+                               (Etempvar _t'4 tint) ::
+                               (Etempvar _t'43 tint) :: nil))))
+                        (Sset _frameHeaderSize (Etempvar _t'5 tulong)))
                       (Ssequence
-                        (Scall (Some _t'5)
-                          (Evar _ZSTD_isError (Tfunction (tulong :: nil)
-                                                tuint cc_default))
-                          ((Etempvar _frameHeaderSize tulong) :: nil))
-                        (Sifthenelse (Etempvar _t'5 tuint)
-                          (Sreturn (Some (Etempvar _frameHeaderSize tulong)))
-                          Sskip))
-                      (Ssequence
-                        (Sloop
-                          (Ssequence
-                            (Sset _t'33 (Evar _ZSTD_blockHeaderSize tulong))
-                            (Sifthenelse (Ebinop Olt
-                                           (Etempvar _remainingSrcSize tulong)
-                                           (Ebinop Oadd
-                                             (Etempvar _frameHeaderSize tulong)
-                                             (Etempvar _t'33 tulong) tulong)
-                                           tint)
-                              (Ssequence
-                                (Sloop Sskip Sbreak)
-                                (Ssequence
-                                  (Sloop
-                                    (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                      (Scall None
-                                        (Evar __force_has_format_string 
-                                        (Tfunction ((tptr tschar) :: nil)
-                                          tvoid
-                                          {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                        ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                         nil))
-                                      Sskip)
-                                    Sbreak)
-                                  (Ssequence
-                                    (Sloop Sskip Sbreak)
-                                    (Ssequence
-                                      (Sloop Sskip Sbreak)
-                                      (Sreturn (Some (Ecast
-                                                       (Eunop Oneg
-                                                         (Econst_int (Int.repr 72) tint)
-                                                         tint) tulong)))))))
-                              Sskip))
-                          Sbreak)
+                        (Ssequence
+                          (Scall (Some _t'6)
+                            (Evar _ZSTD_isError (Tfunction (tulong :: nil)
+                                                  tuint cc_default))
+                            ((Etempvar _frameHeaderSize tulong) :: nil))
+                          (Sifthenelse (Etempvar _t'6 tuint)
+                            (Sreturn (Some (Etempvar _frameHeaderSize tulong)))
+                            Sskip))
                         (Ssequence
                           (Sloop
                             (Ssequence
-                              (Ssequence
-                                (Scall (Some _t'6)
-                                  (Evar _ZSTD_decodeFrameHeader (Tfunction
-                                                                  ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                                                   (tptr tvoid) ::
-                                                                   tulong ::
-                                                                   nil)
-                                                                  tulong
-                                                                  cc_default))
-                                  ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                   (Etempvar _ip (tptr tuchar)) ::
-                                   (Etempvar _frameHeaderSize tulong) :: nil))
-                                (Sset _err_code (Etempvar _t'6 tulong)))
-                              (Ssequence
-                                (Scall (Some _t'7)
-                                  (Evar _ERR_isError (Tfunction
-                                                       (tulong :: nil) tuint
-                                                       cc_default))
-                                  ((Etempvar _err_code tulong) :: nil))
-                                (Sifthenelse (Etempvar _t'7 tuint)
+                              (Sset _t'42
+                                (Evar _ZSTD_blockHeaderSize tulong))
+                              (Sifthenelse (Ebinop Olt
+                                             (Etempvar _remainingSrcSize tulong)
+                                             (Ebinop Oadd
+                                               (Etempvar _frameHeaderSize tulong)
+                                               (Etempvar _t'42 tulong)
+                                               tulong) tint)
+                                (Ssequence
+                                  (Sloop Sskip Sbreak)
                                   (Ssequence
-                                    (Sloop Sskip Sbreak)
+                                    (Sloop
+                                      (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                        (Scall None
+                                          (Evar __force_has_format_string 
+                                          (Tfunction ((tptr tschar) :: nil)
+                                            tvoid
+                                            {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                          ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                           nil))
+                                        Sskip)
+                                      Sbreak)
                                     (Ssequence
-                                      (Sloop
-                                        (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                          (Scall None
-                                            (Evar __force_has_format_string 
-                                            (Tfunction ((tptr tschar) :: nil)
-                                              tvoid
-                                              {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                            ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                             nil))
-                                          Sskip)
-                                        Sbreak)
+                                      (Sloop Sskip Sbreak)
                                       (Ssequence
                                         (Sloop Sskip Sbreak)
-                                        (Ssequence
-                                          (Sloop Sskip Sbreak)
-                                          (Sreturn (Some (Etempvar _err_code tulong)))))))
-                                  Sskip)))
+                                        (Sreturn (Some (Ecast
+                                                         (Eunop Oneg
+                                                           (Econst_int (Int.repr 72) tint)
+                                                           tint) tulong)))))))
+                                Sskip))
                             Sbreak)
                           (Ssequence
-                            (Sset _ip
-                              (Ebinop Oadd (Etempvar _ip (tptr tuchar))
-                                (Etempvar _frameHeaderSize tulong)
-                                (tptr tuchar)))
-                            (Sset _remainingSrcSize
-                              (Ebinop Osub
-                                (Etempvar _remainingSrcSize tulong)
-                                (Etempvar _frameHeaderSize tulong) tulong)))))))
-                  (Ssequence
-                    (Ssequence
-                      (Sset _t'28
-                        (Efield
-                          (Ederef
-                            (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                            (Tstruct _ZSTD_DCtx_s noattr)) _maxBlockSizeParam
-                          tint))
-                      (Sifthenelse (Ebinop One (Etempvar _t'28 tint)
-                                     (Econst_int (Int.repr 0) tint) tint)
-                        (Ssequence
-                          (Ssequence
-                            (Sset _t'29
-                              (Efield
-                                (Efield
-                                  (Ederef
-                                    (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                    (Tstruct _ZSTD_DCtx_s noattr)) _fParams
-                                  (Tstruct ___gp_ZSTD_FrameHeader noattr))
-                                _blockSizeMax tuint))
-                            (Ssequence
-                              (Sset _t'30
-                                (Efield
-                                  (Ederef
-                                    (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                    (Tstruct _ZSTD_DCtx_s noattr))
-                                  _maxBlockSizeParam tint))
-                              (Sifthenelse (Ebinop Olt (Etempvar _t'29 tuint)
-                                             (Ecast (Etempvar _t'30 tint)
-                                               tuint) tint)
-                                (Ssequence
-                                  (Sset _t'32
-                                    (Efield
-                                      (Efield
-                                        (Ederef
-                                          (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                          (Tstruct _ZSTD_DCtx_s noattr))
-                                        _fParams
-                                        (Tstruct ___gp_ZSTD_FrameHeader noattr))
-                                      _blockSizeMax tuint))
-                                  (Sset _t'8
-                                    (Ecast (Etempvar _t'32 tuint) tuint)))
-                                (Ssequence
-                                  (Sset _t'31
-                                    (Efield
-                                      (Ederef
-                                        (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                        (Tstruct _ZSTD_DCtx_s noattr))
-                                      _maxBlockSizeParam tint))
-                                  (Sset _t'8
-                                    (Ecast
-                                      (Ecast (Etempvar _t'31 tint) tuint)
-                                      tuint))))))
-                          (Sassign
-                            (Efield
-                              (Efield
-                                (Ederef
-                                  (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                  (Tstruct _ZSTD_DCtx_s noattr)) _fParams
-                                (Tstruct ___gp_ZSTD_FrameHeader noattr))
-                              _blockSizeMax tuint) (Etempvar _t'8 tuint)))
-                        Sskip))
-                    (Ssequence
-                      (Sloop
-                        (Ssequence
-                          Sskip
-                          (Ssequence
-                            (Sset _oBlockEnd (Etempvar _oend (tptr tuchar)))
-                            (Ssequence
-                              (Ssequence
-                                (Scall (Some _t'9)
-                                  (Evar _ZSTD_getcBlockSize (Tfunction
-                                                              ((tptr tvoid) ::
-                                                               tulong ::
-                                                               (tptr (Tstruct ___gp_blockProperties_t noattr)) ::
-                                                               nil) tulong
-                                                              cc_default))
-                                  ((Etempvar _ip (tptr tuchar)) ::
-                                   (Etempvar _remainingSrcSize tulong) ::
-                                   (Eaddrof
-                                     (Evar _blockProperties (Tstruct ___gp_blockProperties_t noattr))
-                                     (tptr (Tstruct ___gp_blockProperties_t noattr))) ::
-                                   nil))
-                                (Sset _cBlockSize (Etempvar _t'9 tulong)))
-                              (Ssequence
-                                (Ssequence
-                                  (Scall (Some _t'10)
-                                    (Evar _ZSTD_isError (Tfunction
-                                                          (tulong :: nil)
-                                                          tuint cc_default))
-                                    ((Etempvar _cBlockSize tulong) :: nil))
-                                  (Sifthenelse (Etempvar _t'10 tuint)
-                                    (Sreturn (Some (Etempvar _cBlockSize tulong)))
-                                    Sskip))
-                                (Ssequence
-                                  (Ssequence
-                                    (Sset _t'27
-                                      (Evar _ZSTD_blockHeaderSize tulong))
-                                    (Sset _ip
-                                      (Ebinop Oadd
-                                        (Etempvar _ip (tptr tuchar))
-                                        (Etempvar _t'27 tulong)
-                                        (tptr tuchar))))
-                                  (Ssequence
-                                    (Ssequence
-                                      (Sset _t'26
-                                        (Evar _ZSTD_blockHeaderSize tulong))
-                                      (Sset _remainingSrcSize
-                                        (Ebinop Osub
-                                          (Etempvar _remainingSrcSize tulong)
-                                          (Etempvar _t'26 tulong) tulong)))
-                                    (Ssequence
-                                      (Sloop
-                                        (Sifthenelse (Ebinop Ogt
-                                                       (Etempvar _cBlockSize tulong)
-                                                       (Etempvar _remainingSrcSize tulong)
-                                                       tint)
-                                          (Ssequence
-                                            (Sloop Sskip Sbreak)
-                                            (Ssequence
-                                              (Sloop
-                                                (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                                  (Scall None
-                                                    (Evar __force_has_format_string 
-                                                    (Tfunction
-                                                      ((tptr tschar) :: nil)
-                                                      tvoid
-                                                      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                                    ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                                     nil))
-                                                  Sskip)
-                                                Sbreak)
-                                              (Ssequence
-                                                (Sloop Sskip Sbreak)
-                                                (Ssequence
-                                                  (Sloop Sskip Sbreak)
-                                                  (Sreturn (Some (Ecast
-                                                                   (Eunop Oneg
-                                                                    (Econst_int (Int.repr 72) tint)
-                                                                    tint)
-                                                                   tulong)))))))
-                                          Sskip)
-                                        Sbreak)
-                                      (Ssequence
-                                        (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                          (Sset _oBlockEnd
-                                            (Ebinop Oadd
-                                              (Etempvar _op (tptr tuchar))
-                                              (Ebinop Osub
-                                                (Etempvar _ip (tptr tuchar))
-                                                (Etempvar _op (tptr tuchar))
-                                                tlong) (tptr tuchar)))
-                                          Sskip)
-                                        (Ssequence
-                                          (Ssequence
-                                            (Sset _t'23
-                                              (Efield
-                                                (Evar _blockProperties (Tstruct ___gp_blockProperties_t noattr))
-                                                _blockType tint))
-                                            (Sswitch (Etempvar _t'23 tint)
-                                              (LScons (Some 2)
-                                                (Ssequence
-                                                  (Ssequence
-                                                    (Scall (Some _t'11)
-                                                      (Evar _ZSTD_decompressBlock_internal 
-                                                      (Tfunction
-                                                        ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                                         (tptr tvoid) ::
-                                                         tulong ::
-                                                         (tptr tvoid) ::
-                                                         tulong :: tint ::
-                                                         nil) tulong
-                                                        cc_default))
-                                                      ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                                       (Etempvar _op (tptr tuchar)) ::
-                                                       (Ecast
-                                                         (Ebinop Osub
-                                                           (Etempvar _oBlockEnd (tptr tuchar))
-                                                           (Etempvar _op (tptr tuchar))
-                                                           tlong) tulong) ::
-                                                       (Etempvar _ip (tptr tuchar)) ::
-                                                       (Etempvar _cBlockSize tulong) ::
-                                                       (Econst_int (Int.repr 0) tint) ::
-                                                       nil))
-                                                    (Sset _decodedSize
-                                                      (Etempvar _t'11 tulong)))
-                                                  Sbreak)
-                                                (LScons (Some 0)
-                                                  (Ssequence
-                                                    (Ssequence
-                                                      (Scall (Some _t'12)
-                                                        (Evar _ZSTD_copyRawBlock 
-                                                        (Tfunction
-                                                          ((tptr tvoid) ::
-                                                           tulong ::
-                                                           (tptr tvoid) ::
-                                                           tulong :: nil)
-                                                          tulong cc_default))
-                                                        ((Etempvar _op (tptr tuchar)) ::
-                                                         (Ecast
-                                                           (Ebinop Osub
-                                                             (Etempvar _oend (tptr tuchar))
-                                                             (Etempvar _op (tptr tuchar))
-                                                             tlong) tulong) ::
-                                                         (Etempvar _ip (tptr tuchar)) ::
-                                                         (Etempvar _cBlockSize tulong) ::
-                                                         nil))
-                                                      (Sset _decodedSize
-                                                        (Etempvar _t'12 tulong)))
-                                                    Sbreak)
-                                                  (LScons (Some 1)
-                                                    (Ssequence
-                                                      (Ssequence
-                                                        (Ssequence
-                                                          (Sset _t'24
-                                                            (Ederef
-                                                              (Etempvar _ip (tptr tuchar))
-                                                              tuchar))
-                                                          (Ssequence
-                                                            (Sset _t'25
-                                                              (Efield
-                                                                (Evar _blockProperties (Tstruct ___gp_blockProperties_t noattr))
-                                                                _origSize
-                                                                tuint))
-                                                            (Scall (Some _t'13)
-                                                              (Evar _ZSTD_setRleBlock 
-                                                              (Tfunction
-                                                                ((tptr tvoid) ::
-                                                                 tulong ::
-                                                                 tuchar ::
-                                                                 tulong ::
-                                                                 nil) tulong
-                                                                cc_default))
-                                                              ((Etempvar _op (tptr tuchar)) ::
-                                                               (Ecast
-                                                                 (Ebinop Osub
-                                                                   (Etempvar _oBlockEnd (tptr tuchar))
-                                                                   (Etempvar _op (tptr tuchar))
-                                                                   tlong)
-                                                                 tulong) ::
-                                                               (Etempvar _t'24 tuchar) ::
-                                                               (Etempvar _t'25 tuint) ::
-                                                               nil))))
-                                                        (Sset _decodedSize
-                                                          (Etempvar _t'13 tulong)))
-                                                      Sbreak)
-                                                    (LScons (Some 3)
-                                                      Sskip
-                                                      (LScons None
-                                                        (Sloop
-                                                          (Ssequence
-                                                            (Sloop
-                                                              Sskip
-                                                              Sbreak)
-                                                            (Ssequence
-                                                              (Sloop
-                                                                (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                                                  (Scall None
-                                                                    (Evar __force_has_format_string 
-                                                                    (Tfunction
-                                                                    ((tptr tschar) ::
-                                                                    nil)
-                                                                    tvoid
-                                                                    {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                                                    ((Evar ___stringlit_zstd_49 (tarray tschar 19)) ::
-                                                                    nil))
-                                                                  Sskip)
-                                                                Sbreak)
-                                                              (Ssequence
-                                                                (Sloop
-                                                                  Sskip
-                                                                  Sbreak)
-                                                                (Ssequence
-                                                                  (Sloop
-                                                                    Sskip
-                                                                    Sbreak)
-                                                                  (Sreturn (Some 
-                                                                    (Ecast
-                                                                    (Eunop Oneg
-                                                                    (Econst_int (Int.repr 20) tint)
-                                                                    tint)
-                                                                    tulong)))))))
-                                                          Sbreak)
-                                                        LSnil)))))))
-                                          (Ssequence
-                                            (Sloop
-                                              (Ssequence
-                                                (Sset _err_code__1
-                                                  (Etempvar _decodedSize tulong))
-                                                (Ssequence
-                                                  (Scall (Some _t'14)
-                                                    (Evar _ERR_isError 
-                                                    (Tfunction
-                                                      (tulong :: nil) tuint
-                                                      cc_default))
-                                                    ((Etempvar _err_code__1 tulong) ::
-                                                     nil))
-                                                  (Sifthenelse (Etempvar _t'14 tuint)
-                                                    (Ssequence
-                                                      (Sloop Sskip Sbreak)
-                                                      (Ssequence
-                                                        (Sloop
-                                                          (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                                            (Scall None
-                                                              (Evar __force_has_format_string 
-                                                              (Tfunction
-                                                                ((tptr tschar) ::
-                                                                 nil) tvoid
-                                                                {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                                              ((Evar ___stringlit_zstd_50 (tarray tschar 28)) ::
-                                                               nil))
-                                                            Sskip)
-                                                          Sbreak)
-                                                        (Ssequence
-                                                          (Sloop
-                                                            Sskip
-                                                            Sbreak)
-                                                          (Ssequence
-                                                            (Sloop
-                                                              Sskip
-                                                              Sbreak)
-                                                            (Sreturn (Some (Etempvar _err_code__1 tulong)))))))
-                                                    Sskip)))
-                                              Sbreak)
-                                            (Ssequence
-                                              (Sloop Sskip Sbreak)
-                                              (Ssequence
-                                                (Ssequence
-                                                  (Sset _t'22
-                                                    (Efield
-                                                      (Ederef
-                                                        (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                                        (Tstruct _ZSTD_DCtx_s noattr))
-                                                      _validateChecksum
-                                                      tuint))
-                                                  (Sifthenelse (Etempvar _t'22 tuint)
-                                                    (Scall None
-                                                      (Evar _ZSTD_XXH64_update 
-                                                      (Tfunction
-                                                        ((tptr (Tstruct _XXH64_state_s noattr)) ::
-                                                         (tptr tvoid) ::
-                                                         tulong :: nil) tint
-                                                        cc_default))
-                                                      ((Eaddrof
-                                                         (Efield
-                                                           (Ederef
-                                                             (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                                             (Tstruct _ZSTD_DCtx_s noattr))
-                                                           _xxhState
-                                                           (Tstruct _XXH64_state_s noattr))
-                                                         (tptr (Tstruct _XXH64_state_s noattr))) ::
-                                                       (Etempvar _op (tptr tuchar)) ::
-                                                       (Etempvar _decodedSize tulong) ::
-                                                       nil))
-                                                    Sskip))
-                                                (Ssequence
-                                                  (Sifthenelse (Etempvar _decodedSize tulong)
-                                                    (Sset _op
-                                                      (Ebinop Oadd
-                                                        (Etempvar _op (tptr tuchar))
-                                                        (Etempvar _decodedSize tulong)
-                                                        (tptr tuchar)))
-                                                    Sskip)
-                                                  (Ssequence
-                                                    (Sset _ip
-                                                      (Ebinop Oadd
-                                                        (Etempvar _ip (tptr tuchar))
-                                                        (Etempvar _cBlockSize tulong)
-                                                        (tptr tuchar)))
-                                                    (Ssequence
-                                                      (Sset _remainingSrcSize
-                                                        (Ebinop Osub
-                                                          (Etempvar _remainingSrcSize tulong)
-                                                          (Etempvar _cBlockSize tulong)
-                                                          tulong))
-                                                      (Ssequence
-                                                        (Sset _t'21
-                                                          (Efield
-                                                            (Evar _blockProperties (Tstruct ___gp_blockProperties_t noattr))
-                                                            _lastBlock tuint))
-                                                        (Sifthenelse (Etempvar _t'21 tuint)
-                                                          Sbreak
-                                                          Sskip)))))))))))))))))
-                        Sskip)
-                      (Ssequence
-                        (Ssequence
-                          (Sset _t'19
-                            (Efield
-                              (Efield
-                                (Ederef
-                                  (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                  (Tstruct _ZSTD_DCtx_s noattr)) _fParams
-                                (Tstruct ___gp_ZSTD_FrameHeader noattr))
-                              _frameContentSize tulong))
-                          (Sifthenelse (Ebinop One (Etempvar _t'19 tulong)
-                                         (Ebinop Osub
-                                           (Econst_long (Int64.repr 0) tulong)
-                                           (Econst_int (Int.repr 1) tint)
-                                           tulong) tint)
                             (Sloop
                               (Ssequence
-                                (Sset _t'20
-                                  (Efield
-                                    (Efield
-                                      (Ederef
-                                        (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                        (Tstruct _ZSTD_DCtx_s noattr))
-                                      _fParams
-                                      (Tstruct ___gp_ZSTD_FrameHeader noattr))
-                                    _frameContentSize tulong))
-                                (Sifthenelse (Ebinop One
-                                               (Ecast
-                                                 (Ebinop Osub
-                                                   (Etempvar _op (tptr tuchar))
-                                                   (Etempvar _ostart (tptr tuchar))
-                                                   tlong) tulong)
-                                               (Etempvar _t'20 tulong) tint)
-                                  (Ssequence
-                                    (Sloop Sskip Sbreak)
-                                    (Ssequence
-                                      (Sloop
-                                        (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                          (Scall None
-                                            (Evar __force_has_format_string 
-                                            (Tfunction ((tptr tschar) :: nil)
-                                              tvoid
-                                              {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                            ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                             nil))
-                                          Sskip)
-                                        Sbreak)
-                                      (Ssequence
-                                        (Sloop Sskip Sbreak)
-                                        (Ssequence
-                                          (Sloop Sskip Sbreak)
-                                          (Sreturn (Some (Ecast
-                                                           (Eunop Oneg
-                                                             (Econst_int (Int.repr 20) tint)
-                                                             tint) tulong)))))))
-                                  Sskip))
-                              Sbreak)
-                            Sskip))
-                        (Ssequence
-                          (Ssequence
-                            (Sset _t'17
-                              (Efield
-                                (Efield
-                                  (Ederef
-                                    (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                    (Tstruct _ZSTD_DCtx_s noattr)) _fParams
-                                  (Tstruct ___gp_ZSTD_FrameHeader noattr))
-                                _checksumFlag tuint))
-                            (Sifthenelse (Etempvar _t'17 tuint)
-                              (Ssequence
-                                (Sloop
-                                  (Sifthenelse (Ebinop Olt
-                                                 (Etempvar _remainingSrcSize tulong)
-                                                 (Econst_int (Int.repr 4) tint)
-                                                 tint)
+                                (Ssequence
+                                  (Scall (Some _t'7)
+                                    (Evar _ZSTD_decodeFrameHeader (Tfunction
+                                                                    ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                                                    (tptr tvoid) ::
+                                                                    tulong ::
+                                                                    nil)
+                                                                    tulong
+                                                                    cc_default))
+                                    ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+                                     (Etempvar _ip (tptr tuchar)) ::
+                                     (Etempvar _frameHeaderSize tulong) ::
+                                     nil))
+                                  (Sset _err_code (Etempvar _t'7 tulong)))
+                                (Ssequence
+                                  (Scall (Some _t'8)
+                                    (Evar _ERR_isError (Tfunction
+                                                         (tulong :: nil)
+                                                         tuint cc_default))
+                                    ((Etempvar _err_code tulong) :: nil))
+                                  (Sifthenelse (Etempvar _t'8 tuint)
                                     (Ssequence
                                       (Sloop Sskip Sbreak)
                                       (Ssequence
@@ -33745,142 +33404,736 @@ Definition f_ZSTD_decompressFrame := {|
                                           (Sloop Sskip Sbreak)
                                           (Ssequence
                                             (Sloop Sskip Sbreak)
-                                            (Sreturn (Some (Ecast
-                                                             (Eunop Oneg
-                                                               (Econst_int (Int.repr 22) tint)
-                                                               tint) tulong)))))))
-                                    Sskip)
-                                  Sbreak)
-                                (Ssequence
+                                            (Sreturn (Some (Etempvar _err_code tulong)))))))
+                                    Sskip)))
+                              Sbreak)
+                            (Ssequence
+                              (Sset _ip
+                                (Ebinop Oadd (Etempvar _ip (tptr tuchar))
+                                  (Etempvar _frameHeaderSize tulong)
+                                  (tptr tuchar)))
+                              (Sset _remainingSrcSize
+                                (Ebinop Osub
+                                  (Etempvar _remainingSrcSize tulong)
+                                  (Etempvar _frameHeaderSize tulong) tulong)))))))
+                    (Ssequence
+                      (Ssequence
+                        (Sset _t'37
+                          (Efield
+                            (Ederef
+                              (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                              (Tstruct _ZSTD_DCtx_s noattr))
+                            _maxBlockSizeParam tint))
+                        (Sifthenelse (Ebinop One (Etempvar _t'37 tint)
+                                       (Econst_int (Int.repr 0) tint) tint)
+                          (Ssequence
+                            (Ssequence
+                              (Sset _t'38
+                                (Efield
+                                  (Efield
+                                    (Ederef
+                                      (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                      (Tstruct _ZSTD_DCtx_s noattr)) _fParams
+                                    (Tstruct ___gp_ZSTD_FrameHeader noattr))
+                                  _blockSizeMax tuint))
+                              (Ssequence
+                                (Sset _t'39
+                                  (Efield
+                                    (Ederef
+                                      (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                      (Tstruct _ZSTD_DCtx_s noattr))
+                                    _maxBlockSizeParam tint))
+                                (Sifthenelse (Ebinop Olt
+                                               (Etempvar _t'38 tuint)
+                                               (Ecast (Etempvar _t'39 tint)
+                                                 tuint) tint)
                                   (Ssequence
-                                    (Sset _t'18
+                                    (Sset _t'41
+                                      (Efield
+                                        (Efield
+                                          (Ederef
+                                            (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                            (Tstruct _ZSTD_DCtx_s noattr))
+                                          _fParams
+                                          (Tstruct ___gp_ZSTD_FrameHeader noattr))
+                                        _blockSizeMax tuint))
+                                    (Sset _t'9
+                                      (Ecast (Etempvar _t'41 tuint) tuint)))
+                                  (Ssequence
+                                    (Sset _t'40
                                       (Efield
                                         (Ederef
                                           (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                           (Tstruct _ZSTD_DCtx_s noattr))
-                                        _forceIgnoreChecksum tint))
-                                    (Sifthenelse (Eunop Onotbool
-                                                   (Etempvar _t'18 tint)
-                                                   tint)
+                                        _maxBlockSizeParam tint))
+                                    (Sset _t'9
+                                      (Ecast
+                                        (Ecast (Etempvar _t'40 tint) tuint)
+                                        tuint))))))
+                            (Sassign
+                              (Efield
+                                (Efield
+                                  (Ederef
+                                    (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                    (Tstruct _ZSTD_DCtx_s noattr)) _fParams
+                                  (Tstruct ___gp_ZSTD_FrameHeader noattr))
+                                _blockSizeMax tuint) (Etempvar _t'9 tuint)))
+                          Sskip))
+                      (Ssequence
+                        (Sloop
+                          (Ssequence
+                            Sskip
+                            (Ssequence
+                              (Sset _oBlockEnd
+                                (Etempvar _oend (tptr tuchar)))
+                              (Ssequence
+                                (Ssequence
+                                  (Scall (Some _t'10)
+                                    (Evar _ZSTD_getcBlockSize (Tfunction
+                                                                ((tptr tvoid) ::
+                                                                 tulong ::
+                                                                 (tptr (Tstruct ___gp_blockProperties_t noattr)) ::
+                                                                 nil) tulong
+                                                                cc_default))
+                                    ((Etempvar _ip (tptr tuchar)) ::
+                                     (Etempvar _remainingSrcSize tulong) ::
+                                     (Eaddrof
+                                       (Evar _blockProperties (Tstruct ___gp_blockProperties_t noattr))
+                                       (tptr (Tstruct ___gp_blockProperties_t noattr))) ::
+                                     nil))
+                                  (Sset _cBlockSize (Etempvar _t'10 tulong)))
+                                (Ssequence
+                                  (Ssequence
+                                    (Scall (Some _t'11)
+                                      (Evar _ZSTD_isError (Tfunction
+                                                            (tulong :: nil)
+                                                            tuint cc_default))
+                                      ((Etempvar _cBlockSize tulong) :: nil))
+                                    (Sifthenelse (Etempvar _t'11 tuint)
+                                      (Sreturn (Some (Etempvar _cBlockSize tulong)))
+                                      Sskip))
+                                  (Ssequence
+                                    (Ssequence
+                                      (Sset _t'36
+                                        (Evar _ZSTD_blockHeaderSize tulong))
+                                      (Sset _ip
+                                        (Ebinop Oadd
+                                          (Etempvar _ip (tptr tuchar))
+                                          (Etempvar _t'36 tulong)
+                                          (tptr tuchar))))
+                                    (Ssequence
                                       (Ssequence
-                                        (Ssequence
-                                          (Scall (Some _t'15)
-                                            (Evar _ZSTD_XXH64_digest 
-                                            (Tfunction
-                                              ((tptr (Tstruct _XXH64_state_s noattr)) ::
-                                               nil) tulong cc_default))
-                                            ((Eaddrof
-                                               (Efield
-                                                 (Ederef
-                                                   (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                                   (Tstruct _ZSTD_DCtx_s noattr))
-                                                 _xxhState
-                                                 (Tstruct _XXH64_state_s noattr))
-                                               (tptr (Tstruct _XXH64_state_s noattr))) ::
-                                             nil))
-                                          (Sset _checkCalc
-                                            (Ecast (Etempvar _t'15 tulong)
-                                              tuint)))
+                                        (Sset _t'35
+                                          (Evar _ZSTD_blockHeaderSize tulong))
+                                        (Sset _remainingSrcSize
+                                          (Ebinop Osub
+                                            (Etempvar _remainingSrcSize tulong)
+                                            (Etempvar _t'35 tulong) tulong)))
+                                      (Ssequence
+                                        (Sloop
+                                          (Sifthenelse (Ebinop Ogt
+                                                         (Etempvar _cBlockSize tulong)
+                                                         (Etempvar _remainingSrcSize tulong)
+                                                         tint)
+                                            (Ssequence
+                                              (Sloop Sskip Sbreak)
+                                              (Ssequence
+                                                (Sloop
+                                                  (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                                    (Scall None
+                                                      (Evar __force_has_format_string 
+                                                      (Tfunction
+                                                        ((tptr tschar) ::
+                                                         nil) tvoid
+                                                        {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                      ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                                       nil))
+                                                    Sskip)
+                                                  Sbreak)
+                                                (Ssequence
+                                                  (Sloop Sskip Sbreak)
+                                                  (Ssequence
+                                                    (Sloop Sskip Sbreak)
+                                                    (Sreturn (Some (Ecast
+                                                                    (Eunop Oneg
+                                                                    (Econst_int (Int.repr 72) tint)
+                                                                    tint)
+                                                                    tulong)))))))
+                                            Sskip)
+                                          Sbreak)
                                         (Ssequence
                                           (Ssequence
-                                            (Scall (Some _t'16)
-                                              (Evar _MEM_readLE32 (Tfunction
+                                            (Ssequence
+                                              (Sifthenelse (Etempvar _gpRangesMeet tint)
+                                                (Sset _t'12
+                                                  (Ecast
+                                                    (Ebinop Oge
+                                                      (Etempvar _ip (tptr tuchar))
+                                                      (Etempvar _op (tptr tuchar))
+                                                      tint) tbool))
+                                                (Sset _t'12
+                                                  (Econst_int (Int.repr 0) tint)))
+                                              (Sifthenelse (Etempvar _t'12 tint)
+                                                (Sset _t'13
+                                                  (Ecast
+                                                    (Ebinop Olt
+                                                      (Etempvar _ip (tptr tuchar))
+                                                      (Etempvar _oBlockEnd (tptr tuchar))
+                                                      tint) tbool))
+                                                (Sset _t'13
+                                                  (Econst_int (Int.repr 0) tint))))
+                                            (Sifthenelse (Etempvar _t'13 tint)
+                                              (Sset _oBlockEnd
+                                                (Ebinop Oadd
+                                                  (Etempvar _op (tptr tuchar))
+                                                  (Ebinop Osub
+                                                    (Etempvar _ip (tptr tuchar))
+                                                    (Etempvar _op (tptr tuchar))
+                                                    tlong) (tptr tuchar)))
+                                              Sskip))
+                                          (Ssequence
+                                            (Ssequence
+                                              (Sset _t'32
+                                                (Efield
+                                                  (Evar _blockProperties (Tstruct ___gp_blockProperties_t noattr))
+                                                  _blockType tint))
+                                              (Sswitch (Etempvar _t'32 tint)
+                                                (LScons (Some 2)
+                                                  (Ssequence
+                                                    (Ssequence
+                                                      (Ssequence
+                                                        (Sifthenelse 
+                                                          (Ebinop Oeq
+                                                            (Etempvar _oBlockEnd (tptr tuchar))
+                                                            (Etempvar _op (tptr tuchar))
+                                                            tint)
+                                                          (Sset _t'14
+                                                            (Ecast
+                                                              (Econst_int (Int.repr 0) tint)
+                                                              tlong))
+                                                          (Sset _t'14
+                                                            (Ecast
+                                                              (Ebinop Osub
+                                                                (Etempvar _oBlockEnd (tptr tuchar))
+                                                                (Etempvar _op (tptr tuchar))
+                                                                tlong) tlong)))
+                                                        (Scall (Some _t'15)
+                                                          (Evar _ZSTD_decompressBlock_internal 
+                                                          (Tfunction
+                                                            ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                                             (tptr tvoid) ::
+                                                             tulong ::
+                                                             (tptr tvoid) ::
+                                                             tulong ::
+                                                             tint :: nil)
+                                                            tulong
+                                                            cc_default))
+                                                          ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+                                                           (Etempvar _op (tptr tuchar)) ::
+                                                           (Ecast
+                                                             (Etempvar _t'14 tlong)
+                                                             tulong) ::
+                                                           (Etempvar _ip (tptr tuchar)) ::
+                                                           (Etempvar _cBlockSize tulong) ::
+                                                           (Econst_int (Int.repr 0) tint) ::
+                                                           nil)))
+                                                      (Sset _decodedSize
+                                                        (Etempvar _t'15 tulong)))
+                                                    Sbreak)
+                                                  (LScons (Some 0)
+                                                    (Ssequence
+                                                      (Ssequence
+                                                        (Ssequence
+                                                          (Sifthenelse 
+                                                            (Ebinop Oeq
+                                                              (Etempvar _oend (tptr tuchar))
+                                                              (Etempvar _op (tptr tuchar))
+                                                              tint)
+                                                            (Sset _t'16
+                                                              (Ecast
+                                                                (Econst_int (Int.repr 0) tint)
+                                                                tlong))
+                                                            (Sset _t'16
+                                                              (Ecast
+                                                                (Ebinop Osub
+                                                                  (Etempvar _oend (tptr tuchar))
+                                                                  (Etempvar _op (tptr tuchar))
+                                                                  tlong)
+                                                                tlong)))
+                                                          (Scall (Some _t'17)
+                                                            (Evar _ZSTD_copyRawBlock 
+                                                            (Tfunction
+                                                              ((tptr tvoid) ::
+                                                               tulong ::
+                                                               (tptr tvoid) ::
+                                                               tulong :: nil)
+                                                              tulong
+                                                              cc_default))
+                                                            ((Etempvar _op (tptr tuchar)) ::
+                                                             (Ecast
+                                                               (Etempvar _t'16 tlong)
+                                                               tulong) ::
+                                                             (Etempvar _ip (tptr tuchar)) ::
+                                                             (Etempvar _cBlockSize tulong) ::
+                                                             nil)))
+                                                        (Sset _decodedSize
+                                                          (Etempvar _t'17 tulong)))
+                                                      Sbreak)
+                                                    (LScons (Some 1)
+                                                      (Ssequence
+                                                        (Ssequence
+                                                          (Ssequence
+                                                            (Sifthenelse 
+                                                              (Ebinop Oeq
+                                                                (Etempvar _oBlockEnd (tptr tuchar))
+                                                                (Etempvar _op (tptr tuchar))
+                                                                tint)
+                                                              (Sset _t'18
+                                                                (Ecast
+                                                                  (Econst_int (Int.repr 0) tint)
+                                                                  tlong))
+                                                              (Sset _t'18
+                                                                (Ecast
+                                                                  (Ebinop Osub
+                                                                    (Etempvar _oBlockEnd (tptr tuchar))
+                                                                    (Etempvar _op (tptr tuchar))
+                                                                    tlong)
+                                                                  tlong)))
+                                                            (Ssequence
+                                                              (Sset _t'33
+                                                                (Ederef
+                                                                  (Etempvar _ip (tptr tuchar))
+                                                                  tuchar))
+                                                              (Ssequence
+                                                                (Sset _t'34
+                                                                  (Efield
+                                                                    (Evar _blockProperties (Tstruct ___gp_blockProperties_t noattr))
+                                                                    _origSize
+                                                                    tuint))
+                                                                (Scall (Some _t'19)
+                                                                  (Evar _ZSTD_setRleBlock 
+                                                                  (Tfunction
+                                                                    ((tptr tvoid) ::
+                                                                    tulong ::
+                                                                    tuchar ::
+                                                                    tulong ::
+                                                                    nil)
+                                                                    tulong
+                                                                    cc_default))
+                                                                  ((Etempvar _op (tptr tuchar)) ::
+                                                                   (Ecast
+                                                                    (Etempvar _t'18 tlong)
+                                                                    tulong) ::
+                                                                   (Etempvar _t'33 tuchar) ::
+                                                                   (Etempvar _t'34 tuint) ::
+                                                                   nil)))))
+                                                          (Sset _decodedSize
+                                                            (Etempvar _t'19 tulong)))
+                                                        Sbreak)
+                                                      (LScons (Some 3)
+                                                        Sskip
+                                                        (LScons None
+                                                          (Sloop
+                                                            (Ssequence
+                                                              (Sloop
+                                                                Sskip
+                                                                Sbreak)
+                                                              (Ssequence
+                                                                (Sloop
+                                                                  (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                                                    (Scall None
+                                                                    (Evar __force_has_format_string 
+                                                                    (Tfunction
+                                                                    ((tptr tschar) ::
+                                                                    nil)
+                                                                    tvoid
+                                                                    {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                                    ((Evar ___stringlit_zstd_49 (tarray tschar 19)) ::
+                                                                    nil))
+                                                                    Sskip)
+                                                                  Sbreak)
+                                                                (Ssequence
+                                                                  (Sloop
+                                                                    Sskip
+                                                                    Sbreak)
+                                                                  (Ssequence
+                                                                    (Sloop
+                                                                    Sskip
+                                                                    Sbreak)
+                                                                    (Sreturn (Some 
+                                                                    (Ecast
+                                                                    (Eunop Oneg
+                                                                    (Econst_int (Int.repr 20) tint)
+                                                                    tint)
+                                                                    tulong)))))))
+                                                            Sbreak)
+                                                          LSnil)))))))
+                                            (Ssequence
+                                              (Sloop
+                                                (Ssequence
+                                                  (Sset _err_code__1
+                                                    (Etempvar _decodedSize tulong))
+                                                  (Ssequence
+                                                    (Scall (Some _t'20)
+                                                      (Evar _ERR_isError 
+                                                      (Tfunction
+                                                        (tulong :: nil) tuint
+                                                        cc_default))
+                                                      ((Etempvar _err_code__1 tulong) ::
+                                                       nil))
+                                                    (Sifthenelse (Etempvar _t'20 tuint)
+                                                      (Ssequence
+                                                        (Sloop Sskip Sbreak)
+                                                        (Ssequence
+                                                          (Sloop
+                                                            (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                                              (Scall None
+                                                                (Evar __force_has_format_string 
+                                                                (Tfunction
+                                                                  ((tptr tschar) ::
+                                                                   nil) tvoid
+                                                                  {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                                ((Evar ___stringlit_zstd_50 (tarray tschar 28)) ::
+                                                                 nil))
+                                                              Sskip)
+                                                            Sbreak)
+                                                          (Ssequence
+                                                            (Sloop
+                                                              Sskip
+                                                              Sbreak)
+                                                            (Ssequence
+                                                              (Sloop
+                                                                Sskip
+                                                                Sbreak)
+                                                              (Sreturn (Some (Etempvar _err_code__1 tulong)))))))
+                                                      Sskip)))
+                                                Sbreak)
+                                              (Ssequence
+                                                (Sloop Sskip Sbreak)
+                                                (Ssequence
+                                                  (Ssequence
+                                                    (Sset _t'31
+                                                      (Efield
+                                                        (Ederef
+                                                          (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                          (Tstruct _ZSTD_DCtx_s noattr))
+                                                        _validateChecksum
+                                                        tuint))
+                                                    (Sifthenelse (Etempvar _t'31 tuint)
+                                                      (Scall None
+                                                        (Evar _ZSTD_XXH64_update 
+                                                        (Tfunction
+                                                          ((tptr (Tstruct _XXH64_state_s noattr)) ::
+                                                           (tptr tvoid) ::
+                                                           tulong :: nil)
+                                                          tint cc_default))
+                                                        ((Eaddrof
+                                                           (Efield
+                                                             (Ederef
+                                                               (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                               (Tstruct _ZSTD_DCtx_s noattr))
+                                                             _xxhState
+                                                             (Tstruct _XXH64_state_s noattr))
+                                                           (tptr (Tstruct _XXH64_state_s noattr))) ::
+                                                         (Etempvar _op (tptr tuchar)) ::
+                                                         (Etempvar _decodedSize tulong) ::
+                                                         nil))
+                                                      Sskip))
+                                                  (Ssequence
+                                                    (Sifthenelse (Etempvar _decodedSize tulong)
+                                                      (Sset _op
+                                                        (Ebinop Oadd
+                                                          (Etempvar _op (tptr tuchar))
+                                                          (Etempvar _decodedSize tulong)
+                                                          (tptr tuchar)))
+                                                      Sskip)
+                                                    (Ssequence
+                                                      (Sset _ip
+                                                        (Ebinop Oadd
+                                                          (Etempvar _ip (tptr tuchar))
+                                                          (Etempvar _cBlockSize tulong)
+                                                          (tptr tuchar)))
+                                                      (Ssequence
+                                                        (Sset _remainingSrcSize
+                                                          (Ebinop Osub
+                                                            (Etempvar _remainingSrcSize tulong)
+                                                            (Etempvar _cBlockSize tulong)
+                                                            tulong))
+                                                        (Ssequence
+                                                          (Sset _t'30
+                                                            (Efield
+                                                              (Evar _blockProperties (Tstruct ___gp_blockProperties_t noattr))
+                                                              _lastBlock
+                                                              tuint))
+                                                          (Sifthenelse (Etempvar _t'30 tuint)
+                                                            Sbreak
+                                                            Sskip)))))))))))))))))
+                          Sskip)
+                        (Ssequence
+                          (Ssequence
+                            (Sset _t'28
+                              (Efield
+                                (Efield
+                                  (Ederef
+                                    (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                    (Tstruct _ZSTD_DCtx_s noattr)) _fParams
+                                  (Tstruct ___gp_ZSTD_FrameHeader noattr))
+                                _frameContentSize tulong))
+                            (Sifthenelse (Ebinop One (Etempvar _t'28 tulong)
+                                           (Ebinop Osub
+                                             (Econst_long (Int64.repr 0) tulong)
+                                             (Econst_int (Int.repr 1) tint)
+                                             tulong) tint)
+                              (Sloop
+                                (Ssequence
+                                  (Sifthenelse (Ebinop Oeq
+                                                 (Etempvar _op (tptr tuchar))
+                                                 (Etempvar _ostart (tptr tuchar))
+                                                 tint)
+                                    (Sset _t'21
+                                      (Ecast (Econst_int (Int.repr 0) tint)
+                                        tlong))
+                                    (Sset _t'21
+                                      (Ecast
+                                        (Ebinop Osub
+                                          (Etempvar _op (tptr tuchar))
+                                          (Etempvar _ostart (tptr tuchar))
+                                          tlong) tlong)))
+                                  (Ssequence
+                                    (Sset _t'29
+                                      (Efield
+                                        (Efield
+                                          (Ederef
+                                            (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                            (Tstruct _ZSTD_DCtx_s noattr))
+                                          _fParams
+                                          (Tstruct ___gp_ZSTD_FrameHeader noattr))
+                                        _frameContentSize tulong))
+                                    (Sifthenelse (Ebinop One
+                                                   (Ecast
+                                                     (Etempvar _t'21 tlong)
+                                                     tulong)
+                                                   (Etempvar _t'29 tulong)
+                                                   tint)
+                                      (Ssequence
+                                        (Sloop Sskip Sbreak)
+                                        (Ssequence
+                                          (Sloop
+                                            (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                              (Scall None
+                                                (Evar __force_has_format_string 
+                                                (Tfunction
+                                                  ((tptr tschar) :: nil)
+                                                  tvoid
+                                                  {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                                 nil))
+                                              Sskip)
+                                            Sbreak)
+                                          (Ssequence
+                                            (Sloop Sskip Sbreak)
+                                            (Ssequence
+                                              (Sloop Sskip Sbreak)
+                                              (Sreturn (Some (Ecast
+                                                               (Eunop Oneg
+                                                                 (Econst_int (Int.repr 20) tint)
+                                                                 tint)
+                                                               tulong)))))))
+                                      Sskip)))
+                                Sbreak)
+                              Sskip))
+                          (Ssequence
+                            (Ssequence
+                              (Sset _t'26
+                                (Efield
+                                  (Efield
+                                    (Ederef
+                                      (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                      (Tstruct _ZSTD_DCtx_s noattr)) _fParams
+                                    (Tstruct ___gp_ZSTD_FrameHeader noattr))
+                                  _checksumFlag tuint))
+                              (Sifthenelse (Etempvar _t'26 tuint)
+                                (Ssequence
+                                  (Sloop
+                                    (Sifthenelse (Ebinop Olt
+                                                   (Etempvar _remainingSrcSize tulong)
+                                                   (Econst_int (Int.repr 4) tint)
+                                                   tint)
+                                      (Ssequence
+                                        (Sloop Sskip Sbreak)
+                                        (Ssequence
+                                          (Sloop
+                                            (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                              (Scall None
+                                                (Evar __force_has_format_string 
+                                                (Tfunction
+                                                  ((tptr tschar) :: nil)
+                                                  tvoid
+                                                  {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                                 nil))
+                                              Sskip)
+                                            Sbreak)
+                                          (Ssequence
+                                            (Sloop Sskip Sbreak)
+                                            (Ssequence
+                                              (Sloop Sskip Sbreak)
+                                              (Sreturn (Some (Ecast
+                                                               (Eunop Oneg
+                                                                 (Econst_int (Int.repr 22) tint)
+                                                                 tint)
+                                                               tulong)))))))
+                                      Sskip)
+                                    Sbreak)
+                                  (Ssequence
+                                    (Ssequence
+                                      (Sset _t'27
+                                        (Efield
+                                          (Ederef
+                                            (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                            (Tstruct _ZSTD_DCtx_s noattr))
+                                          _forceIgnoreChecksum tint))
+                                      (Sifthenelse (Eunop Onotbool
+                                                     (Etempvar _t'27 tint)
+                                                     tint)
+                                        (Ssequence
+                                          (Ssequence
+                                            (Scall (Some _t'22)
+                                              (Evar _ZSTD_XXH64_digest 
+                                              (Tfunction
+                                                ((tptr (Tstruct _XXH64_state_s noattr)) ::
+                                                 nil) tulong cc_default))
+                                              ((Eaddrof
+                                                 (Efield
+                                                   (Ederef
+                                                     (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                     (Tstruct _ZSTD_DCtx_s noattr))
+                                                   _xxhState
+                                                   (Tstruct _XXH64_state_s noattr))
+                                                 (tptr (Tstruct _XXH64_state_s noattr))) ::
+                                               nil))
+                                            (Sset _checkCalc
+                                              (Ecast (Etempvar _t'22 tulong)
+                                                tuint)))
+                                          (Ssequence
+                                            (Ssequence
+                                              (Scall (Some _t'23)
+                                                (Evar _MEM_readLE32 (Tfunction
                                                                     ((tptr tvoid) ::
                                                                     nil)
                                                                     tuint
                                                                     cc_default))
-                                              ((Etempvar _ip (tptr tuchar)) ::
-                                               nil))
-                                            (Sset _checkRead
-                                              (Etempvar _t'16 tuint)))
-                                          (Sloop
-                                            (Sifthenelse (Ebinop One
-                                                           (Etempvar _checkRead tuint)
-                                                           (Etempvar _checkCalc tuint)
-                                                           tint)
-                                              (Ssequence
-                                                (Sloop Sskip Sbreak)
+                                                ((Etempvar _ip (tptr tuchar)) ::
+                                                 nil))
+                                              (Sset _checkRead
+                                                (Etempvar _t'23 tuint)))
+                                            (Sloop
+                                              (Sifthenelse (Ebinop One
+                                                             (Etempvar _checkRead tuint)
+                                                             (Etempvar _checkCalc tuint)
+                                                             tint)
                                                 (Ssequence
-                                                  (Sloop
-                                                    (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                                      (Scall None
-                                                        (Evar __force_has_format_string 
-                                                        (Tfunction
-                                                          ((tptr tschar) ::
-                                                           nil) tvoid
-                                                          {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                                        ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                                         nil))
-                                                      Sskip)
-                                                    Sbreak)
+                                                  (Sloop Sskip Sbreak)
                                                   (Ssequence
-                                                    (Sloop Sskip Sbreak)
+                                                    (Sloop
+                                                      (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                                        (Scall None
+                                                          (Evar __force_has_format_string 
+                                                          (Tfunction
+                                                            ((tptr tschar) ::
+                                                             nil) tvoid
+                                                            {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                          ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                                           nil))
+                                                        Sskip)
+                                                      Sbreak)
                                                     (Ssequence
                                                       (Sloop Sskip Sbreak)
-                                                      (Sreturn (Some 
-                                                        (Ecast
-                                                          (Eunop Oneg
-                                                            (Econst_int (Int.repr 22) tint)
-                                                            tint) tulong)))))))
-                                              Sskip)
-                                            Sbreak)))
-                                      Sskip))
-                                  (Ssequence
-                                    (Sset _ip
-                                      (Ebinop Oadd
-                                        (Etempvar _ip (tptr tuchar))
-                                        (Econst_int (Int.repr 4) tint)
-                                        (tptr tuchar)))
-                                    (Sset _remainingSrcSize
-                                      (Ebinop Osub
-                                        (Etempvar _remainingSrcSize tulong)
-                                        (Econst_int (Int.repr 4) tint)
-                                        tulong)))))
-                              Sskip))
-                          (Ssequence
-                            (Scall None
-                              (Evar _ZSTD_DCtx_trace_end (Tfunction
-                                                           ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                                            tulong ::
-                                                            tulong :: tint ::
-                                                            nil) tvoid
-                                                           cc_default))
-                              ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                               (Ecast
-                                 (Ebinop Osub (Etempvar _op (tptr tuchar))
-                                   (Etempvar _ostart (tptr tuchar)) tlong)
-                                 tulong) ::
-                               (Ecast
-                                 (Ebinop Osub (Etempvar _ip (tptr tuchar))
-                                   (Etempvar _istart (tptr tuchar)) tlong)
-                                 tulong) :: (Econst_int (Int.repr 0) tint) ::
-                               nil))
+                                                      (Ssequence
+                                                        (Sloop Sskip Sbreak)
+                                                        (Sreturn (Some 
+                                                          (Ecast
+                                                            (Eunop Oneg
+                                                              (Econst_int (Int.repr 22) tint)
+                                                              tint) tulong)))))))
+                                                Sskip)
+                                              Sbreak)))
+                                        Sskip))
+                                    (Ssequence
+                                      (Sset _ip
+                                        (Ebinop Oadd
+                                          (Etempvar _ip (tptr tuchar))
+                                          (Econst_int (Int.repr 4) tint)
+                                          (tptr tuchar)))
+                                      (Sset _remainingSrcSize
+                                        (Ebinop Osub
+                                          (Etempvar _remainingSrcSize tulong)
+                                          (Econst_int (Int.repr 4) tint)
+                                          tulong)))))
+                                Sskip))
                             (Ssequence
-                              (Sloop Sskip Sbreak)
                               (Ssequence
-                                (Sassign
-                                  (Ederef
-                                    (Etempvar _srcPtr (tptr (tptr tvoid)))
-                                    (tptr tvoid))
-                                  (Etempvar _ip (tptr tuchar)))
+                                (Sifthenelse (Ebinop Oeq
+                                               (Etempvar _op (tptr tuchar))
+                                               (Etempvar _ostart (tptr tuchar))
+                                               tint)
+                                  (Sset _t'24
+                                    (Ecast (Econst_int (Int.repr 0) tint)
+                                      tlong))
+                                  (Sset _t'24
+                                    (Ecast
+                                      (Ebinop Osub
+                                        (Etempvar _op (tptr tuchar))
+                                        (Etempvar _ostart (tptr tuchar))
+                                        tlong) tlong)))
+                                (Scall None
+                                  (Evar _ZSTD_DCtx_trace_end (Tfunction
+                                                               ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                                                tulong ::
+                                                                tulong ::
+                                                                tint :: nil)
+                                                               tvoid
+                                                               cc_default))
+                                  ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+                                   (Ecast (Etempvar _t'24 tlong) tulong) ::
+                                   (Ecast
+                                     (Ebinop Osub
+                                       (Etempvar _ip (tptr tuchar))
+                                       (Etempvar _istart (tptr tuchar))
+                                       tlong) tulong) ::
+                                   (Econst_int (Int.repr 0) tint) :: nil)))
+                              (Ssequence
+                                (Sloop Sskip Sbreak)
                                 (Ssequence
                                   (Sassign
                                     (Ederef
-                                      (Etempvar _srcSizePtr (tptr tulong))
-                                      tulong)
-                                    (Etempvar _remainingSrcSize tulong))
-                                  (Sreturn (Some (Ecast
-                                                   (Ebinop Osub
+                                      (Etempvar _srcPtr (tptr (tptr tvoid)))
+                                      (tptr tvoid))
+                                    (Etempvar _ip (tptr tuchar)))
+                                  (Ssequence
+                                    (Sassign
+                                      (Ederef
+                                        (Etempvar _srcSizePtr (tptr tulong))
+                                        tulong)
+                                      (Etempvar _remainingSrcSize tulong))
+                                    (Ssequence
+                                      (Sifthenelse (Ebinop Oeq
                                                      (Etempvar _op (tptr tuchar))
                                                      (Etempvar _ostart (tptr tuchar))
-                                                     tlong) tulong))))))))))))))))))))
-|}.
-
-Definition v_ZSTD_emptyBuffer := {|
-  gvar_info := (tarray tuchar 1);
-  gvar_init := (Init_int8 (Int.repr 0) :: nil);
-  gvar_readonly := true;
-  gvar_volatile := false
+                                                     tint)
+                                        (Sset _t'25
+                                          (Ecast
+                                            (Econst_int (Int.repr 0) tint)
+                                            tlong))
+                                        (Sset _t'25
+                                          (Ecast
+                                            (Ebinop Osub
+                                              (Etempvar _op (tptr tuchar))
+                                              (Etempvar _ostart (tptr tuchar))
+                                              tlong) tlong)))
+                                      (Sreturn (Some (Ecast
+                                                       (Etempvar _t'25 tlong)
+                                                       tulong))))))))))))))))))))))
 |}.
 
 Definition f_ZSTD_decompressMultiFrame := {|
@@ -33896,24 +34149,25 @@ Definition f_ZSTD_decompressMultiFrame := {|
   fn_temps := ((_dststart, (tptr tvoid)) :: (_moreThan1Frame, tint) ::
                (_magicNumber, tuint) :: (_skippableSize, tulong) ::
                (_err_code, tulong) ::
+               (_loadDDict, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
                (_frameDDict, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
                (_err_code__1, tulong) :: (_err_code__2, tulong) ::
-               (_res, tulong) :: (_t'19, tuint) :: (_t'18, tint) ::
-               (_t'17, tint) :: (_t'16, tulong) :: (_t'15, tuint) ::
-               (_t'14, tulong) :: (_t'13, tuint) :: (_t'12, tulong) ::
-               (_t'11, tint) :: (_t'10, tulong) ::
-               (_t'9, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
-               (_t'8, tint) :: (_t'7, tuint) :: (_t'6, tulong) ::
-               (_t'5, tuint) :: (_t'4, tulong) :: (_t'3, tulong) ::
-               (_t'2, (tptr tvoid)) :: (_t'1, (tptr tvoid)) ::
-               (_t'36, tint) :: (_t'35, tulong) :: (_t'34, tulong) ::
-               (_t'33, tint) :: (_t'32, (tptr tvoid)) :: (_t'31, tulong) ::
-               (_t'30, (tptr tvoid)) :: (_t'29, (tptr tvoid)) ::
-               (_t'28, tulong) ::
-               (_t'27, (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))) ::
-               (_t'26, tint) :: (_t'25, tint) :: (_t'24, tulong) ::
-               (_t'23, (tptr tvoid)) :: (_t'22, tuint) ::
-               (_t'21, (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))) ::
+               (_res, tulong) :: (_t'19, tlong) :: (_t'18, tuint) ::
+               (_t'17, tint) :: (_t'16, tint) :: (_t'15, tulong) ::
+               (_t'14, tuint) :: (_t'13, tulong) :: (_t'12, tuint) ::
+               (_t'11, tulong) :: (_t'10, tint) :: (_t'9, tulong) ::
+               (_t'8, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+               (_t'7, tint) :: (_t'6, tuint) :: (_t'5, tulong) ::
+               (_t'4, tuint) :: (_t'3, tulong) :: (_t'2, tulong) ::
+               (_t'1, (tptr tvoid)) :: (_t'37, tint) :: (_t'36, tulong) ::
+               (_t'35, tulong) :: (_t'34, tint) :: (_t'33, (tptr tvoid)) ::
+               (_t'32, tulong) :: (_t'31, (tptr tvoid)) ::
+               (_t'30, (tptr tvoid)) :: (_t'29, tulong) ::
+               (_t'28, (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))) ::
+               (_t'27, tint) :: (_t'26, tint) :: (_t'25, tulong) ::
+               (_t'24, (tptr tvoid)) :: (_t'23, tuint) ::
+               (_t'22, (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))) ::
+               (_t'21, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
                (_t'20, tulong) :: nil);
   fn_body :=
 (Ssequence
@@ -33921,230 +34175,215 @@ Definition f_ZSTD_decompressMultiFrame := {|
   (Ssequence
     (Sassign (Evar _srcSize tulong) (Etempvar _srcSize tulong))
     (Ssequence
-      (Ssequence
-        (Sifthenelse (Ebinop One (Etempvar _dst (tptr tvoid))
-                       (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
-                       tint)
-          (Sset _t'1 (Ecast (Etempvar _dst (tptr tvoid)) (tptr tvoid)))
-          (Sset _t'1
-            (Ecast
-              (Ecast (Evar _ZSTD_emptyBuffer (tarray tuchar 1)) (tptr tvoid))
-              (tptr tvoid))))
-        (Sset _dststart (Etempvar _t'1 (tptr tvoid))))
+      (Sset _dststart (Etempvar _dst (tptr tvoid)))
       (Ssequence
         (Sset _moreThan1Frame (Econst_int (Int.repr 0) tint))
         (Ssequence
           (Sloop Sskip Sbreak)
           (Ssequence
-            (Sassign
-              (Efield
-                (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                  (Tstruct _ZSTD_DCtx_s noattr)) _streamStage tint)
-              (Econst_int (Int.repr 0) tint))
-            (Ssequence
-              (Sset _dst (Etempvar _dststart (tptr tvoid)))
+            (Sifthenelse (Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr)))
               (Ssequence
-                (Sifthenelse (Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr)))
+                (Ssequence
+                  (Scall (Some _t'1)
+                    (Evar _ZSTD_DDict_dictContent (Tfunction
+                                                    ((tptr (Tstruct _ZSTD_DDict_s noattr)) ::
+                                                     nil) (tptr tvoid)
+                                                    cc_default))
+                    ((Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+                     nil))
+                  (Sset _dict (Etempvar _t'1 (tptr tvoid))))
+                (Ssequence
+                  (Scall (Some _t'2)
+                    (Evar _ZSTD_DDict_dictSize (Tfunction
+                                                 ((tptr (Tstruct _ZSTD_DDict_s noattr)) ::
+                                                  nil) tulong cc_default))
+                    ((Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+                     nil))
+                  (Sset _dictSize (Etempvar _t'2 tulong))))
+              Sskip)
+            (Ssequence
+              (Sloop
+                (Ssequence
                   (Ssequence
                     (Ssequence
-                      (Scall (Some _t'2)
-                        (Evar _ZSTD_DDict_dictContent (Tfunction
-                                                        ((tptr (Tstruct _ZSTD_DDict_s noattr)) ::
-                                                         nil) (tptr tvoid)
-                                                        cc_default))
-                        ((Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
-                         nil))
-                      (Sset _dict (Etempvar _t'2 (tptr tvoid))))
-                    (Ssequence
+                      (Sset _t'37
+                        (Efield
+                          (Ederef
+                            (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                            (Tstruct _ZSTD_DCtx_s noattr)) _format tint))
                       (Scall (Some _t'3)
-                        (Evar _ZSTD_DDict_dictSize (Tfunction
-                                                     ((tptr (Tstruct _ZSTD_DDict_s noattr)) ::
-                                                      nil) tulong cc_default))
-                        ((Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
-                         nil))
-                      (Sset _dictSize (Etempvar _t'3 tulong))))
-                  Sskip)
-                (Ssequence
-                  (Sloop
+                        (Evar _ZSTD_startingInputLength (Tfunction
+                                                          (tint :: nil)
+                                                          tulong cc_default))
+                        ((Etempvar _t'37 tint) :: nil)))
+                    (Ssequence
+                      (Sset _t'36 (Evar _srcSize tulong))
+                      (Sifthenelse (Ebinop Oge (Etempvar _t'36 tulong)
+                                     (Etempvar _t'3 tulong) tint)
+                        Sskip
+                        Sbreak)))
+                  (Ssequence
                     (Ssequence
                       (Ssequence
-                        (Ssequence
-                          (Sset _t'36
-                            (Efield
-                              (Ederef
-                                (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                (Tstruct _ZSTD_DCtx_s noattr)) _format tint))
-                          (Scall (Some _t'4)
-                            (Evar _ZSTD_startingInputLength (Tfunction
-                                                              (tint :: nil)
-                                                              tulong
-                                                              cc_default))
-                            ((Etempvar _t'36 tint) :: nil)))
-                        (Ssequence
-                          (Sset _t'35 (Evar _srcSize tulong))
-                          (Sifthenelse (Ebinop Oge (Etempvar _t'35 tulong)
-                                         (Etempvar _t'4 tulong) tint)
-                            Sskip
-                            Sbreak)))
-                      (Ssequence
+                        (Sset _t'34
+                          (Efield
+                            (Ederef
+                              (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                              (Tstruct _ZSTD_DCtx_s noattr)) _format tint))
+                        (Sifthenelse (Ebinop Oeq (Etempvar _t'34 tint)
+                                       (Econst_int (Int.repr 0) tint) tint)
+                          (Ssequence
+                            (Sset _t'35 (Evar _srcSize tulong))
+                            (Sset _t'7
+                              (Ecast
+                                (Ebinop Oge (Etempvar _t'35 tulong)
+                                  (Econst_int (Int.repr 4) tint) tint) tbool)))
+                          (Sset _t'7 (Econst_int (Int.repr 0) tint))))
+                      (Sifthenelse (Etempvar _t'7 tint)
                         (Ssequence
                           (Ssequence
-                            (Sset _t'33
-                              (Efield
-                                (Ederef
-                                  (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                  (Tstruct _ZSTD_DCtx_s noattr)) _format
-                                tint))
-                            (Sifthenelse (Ebinop Oeq (Etempvar _t'33 tint)
-                                           (Econst_int (Int.repr 0) tint)
+                            (Ssequence
+                              (Sset _t'33 (Evar _src (tptr tvoid)))
+                              (Scall (Some _t'4)
+                                (Evar _MEM_readLE32 (Tfunction
+                                                      ((tptr tvoid) :: nil)
+                                                      tuint cc_default))
+                                ((Etempvar _t'33 (tptr tvoid)) :: nil)))
+                            (Sset _magicNumber (Etempvar _t'4 tuint)))
+                          (Ssequence
+                            (Sloop Sskip Sbreak)
+                            (Sifthenelse (Ebinop Oeq
+                                           (Ebinop Oand
+                                             (Etempvar _magicNumber tuint)
+                                             (Econst_int (Int.repr (-16)) tuint)
+                                             tuint)
+                                           (Econst_int (Int.repr 407710288) tint)
                                            tint)
                               (Ssequence
-                                (Sset _t'34 (Evar _srcSize tulong))
-                                (Sset _t'8
-                                  (Ecast
-                                    (Ebinop Oge (Etempvar _t'34 tulong)
-                                      (Econst_int (Int.repr 4) tint) tint)
-                                    tbool)))
-                              (Sset _t'8 (Econst_int (Int.repr 0) tint))))
-                          (Sifthenelse (Etempvar _t'8 tint)
-                            (Ssequence
-                              (Ssequence
                                 (Ssequence
-                                  (Sset _t'32 (Evar _src (tptr tvoid)))
-                                  (Scall (Some _t'5)
-                                    (Evar _MEM_readLE32 (Tfunction
-                                                          ((tptr tvoid) ::
-                                                           nil) tuint
-                                                          cc_default))
-                                    ((Etempvar _t'32 (tptr tvoid)) :: nil)))
-                                (Sset _magicNumber (Etempvar _t'5 tuint)))
-                              (Ssequence
-                                (Sloop Sskip Sbreak)
-                                (Sifthenelse (Ebinop Oeq
-                                               (Ebinop Oand
-                                                 (Etempvar _magicNumber tuint)
-                                                 (Econst_int (Int.repr (-16)) tuint)
-                                                 tuint)
-                                               (Econst_int (Int.repr 407710288) tint)
-                                               tint)
                                   (Ssequence
+                                    (Sset _t'31 (Evar _src (tptr tvoid)))
                                     (Ssequence
+                                      (Sset _t'32 (Evar _srcSize tulong))
+                                      (Scall (Some _t'5)
+                                        (Evar _readSkippableFrameSize 
+                                        (Tfunction
+                                          ((tptr tvoid) :: tulong :: nil)
+                                          tulong cc_default))
+                                        ((Etempvar _t'31 (tptr tvoid)) ::
+                                         (Etempvar _t'32 tulong) :: nil))))
+                                  (Sset _skippableSize
+                                    (Etempvar _t'5 tulong)))
+                                (Ssequence
+                                  (Sloop
+                                    (Ssequence
+                                      (Sset _err_code
+                                        (Etempvar _skippableSize tulong))
                                       (Ssequence
-                                        (Sset _t'30 (Evar _src (tptr tvoid)))
-                                        (Ssequence
-                                          (Sset _t'31 (Evar _srcSize tulong))
-                                          (Scall (Some _t'6)
-                                            (Evar _readSkippableFrameSize 
-                                            (Tfunction
-                                              ((tptr tvoid) :: tulong :: nil)
-                                              tulong cc_default))
-                                            ((Etempvar _t'30 (tptr tvoid)) ::
-                                             (Etempvar _t'31 tulong) :: nil))))
-                                      (Sset _skippableSize
-                                        (Etempvar _t'6 tulong)))
-                                    (Ssequence
-                                      (Sloop
-                                        (Ssequence
-                                          (Sset _err_code
-                                            (Etempvar _skippableSize tulong))
+                                        (Scall (Some _t'6)
+                                          (Evar _ERR_isError (Tfunction
+                                                               (tulong ::
+                                                                nil) tuint
+                                                               cc_default))
+                                          ((Etempvar _err_code tulong) ::
+                                           nil))
+                                        (Sifthenelse (Etempvar _t'6 tuint)
                                           (Ssequence
-                                            (Scall (Some _t'7)
-                                              (Evar _ERR_isError (Tfunction
-                                                                   (tulong ::
-                                                                    nil)
-                                                                   tuint
-                                                                   cc_default))
-                                              ((Etempvar _err_code tulong) ::
-                                               nil))
-                                            (Sifthenelse (Etempvar _t'7 tuint)
+                                            (Sloop Sskip Sbreak)
+                                            (Ssequence
+                                              (Sloop
+                                                (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                                  (Scall None
+                                                    (Evar __force_has_format_string 
+                                                    (Tfunction
+                                                      ((tptr tschar) :: nil)
+                                                      tvoid
+                                                      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                    ((Evar ___stringlit_zstd_51 (tarray tschar 24)) ::
+                                                     nil))
+                                                  Sskip)
+                                                Sbreak)
                                               (Ssequence
                                                 (Sloop Sskip Sbreak)
                                                 (Ssequence
-                                                  (Sloop
-                                                    (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                                      (Scall None
-                                                        (Evar __force_has_format_string 
-                                                        (Tfunction
-                                                          ((tptr tschar) ::
-                                                           nil) tvoid
-                                                          {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                                        ((Evar ___stringlit_zstd_51 (tarray tschar 24)) ::
-                                                         nil))
-                                                      Sskip)
-                                                    Sbreak)
-                                                  (Ssequence
-                                                    (Sloop Sskip Sbreak)
-                                                    (Ssequence
-                                                      (Sloop Sskip Sbreak)
-                                                      (Sreturn (Some (Etempvar _err_code tulong)))))))
-                                              Sskip)))
-                                        Sbreak)
+                                                  (Sloop Sskip Sbreak)
+                                                  (Sreturn (Some (Etempvar _err_code tulong)))))))
+                                          Sskip)))
+                                    Sbreak)
+                                  (Ssequence
+                                    (Ssequence
+                                      (Sset _t'30 (Evar _src (tptr tvoid)))
+                                      (Sassign (Evar _src (tptr tvoid))
+                                        (Ebinop Oadd
+                                          (Ecast
+                                            (Etempvar _t'30 (tptr tvoid))
+                                            (tptr tuchar))
+                                          (Etempvar _skippableSize tulong)
+                                          (tptr tuchar))))
+                                    (Ssequence
                                       (Ssequence
-                                        (Ssequence
-                                          (Sset _t'29
-                                            (Evar _src (tptr tvoid)))
-                                          (Sassign (Evar _src (tptr tvoid))
-                                            (Ebinop Oadd
-                                              (Ecast
-                                                (Etempvar _t'29 (tptr tvoid))
-                                                (tptr tuchar))
-                                              (Etempvar _skippableSize tulong)
-                                              (tptr tuchar))))
-                                        (Ssequence
-                                          (Ssequence
-                                            (Sset _t'28
-                                              (Evar _srcSize tulong))
-                                            (Sassign (Evar _srcSize tulong)
-                                              (Ebinop Osub
-                                                (Etempvar _t'28 tulong)
-                                                (Etempvar _skippableSize tulong)
-                                                tulong)))
-                                          Scontinue))))
-                                  Sskip)))
-                            Sskip))
-                        (Ssequence
-                          (Sifthenelse (Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr)))
+                                        (Sset _t'29 (Evar _srcSize tulong))
+                                        (Sassign (Evar _srcSize tulong)
+                                          (Ebinop Osub
+                                            (Etempvar _t'29 tulong)
+                                            (Etempvar _skippableSize tulong)
+                                            tulong)))
+                                      Scontinue))))
+                              Sskip)))
+                        Sskip))
+                    (Ssequence
+                      (Sassign
+                        (Efield
+                          (Ederef
+                            (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                            (Tstruct _ZSTD_DCtx_s noattr)) _streamStage tint)
+                        (Econst_int (Int.repr 0) tint))
+                      (Ssequence
+                        (Sifthenelse (Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr)))
+                          (Ssequence
+                            (Sset _loadDDict
+                              (Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr))))
                             (Ssequence
                               (Ssequence
                                 (Ssequence
-                                  (Sset _t'26
+                                  (Sset _t'27
                                     (Efield
                                       (Ederef
                                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                         (Tstruct _ZSTD_DCtx_s noattr))
                                       _refMultipleDDicts tint))
                                   (Sifthenelse (Ebinop Oeq
-                                                 (Etempvar _t'26 tint)
+                                                 (Etempvar _t'27 tint)
                                                  (Econst_int (Int.repr 1) tint)
                                                  tint)
                                     (Ssequence
-                                      (Sset _t'27
+                                      (Sset _t'28
                                         (Efield
                                           (Ederef
                                             (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                             (Tstruct _ZSTD_DCtx_s noattr))
                                           _ddictSet
                                           (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))))
-                                      (Sset _t'11
+                                      (Sset _t'10
                                         (Ecast
-                                          (Etempvar _t'27 (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr)))
+                                          (Etempvar _t'28 (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr)))
                                           tbool)))
-                                    (Sset _t'11
+                                    (Sset _t'10
                                       (Econst_int (Int.repr 0) tint))))
-                                (Sifthenelse (Etempvar _t'11 tint)
+                                (Sifthenelse (Etempvar _t'10 tint)
                                   (Ssequence
                                     (Ssequence
-                                      (Sset _t'23 (Evar _src (tptr tvoid)))
+                                      (Sset _t'24 (Evar _src (tptr tvoid)))
                                       (Ssequence
-                                        (Sset _t'24 (Evar _srcSize tulong))
+                                        (Sset _t'25 (Evar _srcSize tulong))
                                         (Ssequence
-                                          (Sset _t'25
+                                          (Sset _t'26
                                             (Efield
                                               (Ederef
                                                 (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                 (Tstruct _ZSTD_DCtx_s noattr))
                                               _format tint))
-                                          (Scall (Some _t'10)
+                                          (Scall (Some _t'9)
                                             (Evar _ZSTD_getFrameHeader_advanced 
                                             (Tfunction
                                               ((tptr (Tstruct ___gp_ZSTD_FrameHeader noattr)) ::
@@ -34154,17 +34393,17 @@ Definition f_ZSTD_decompressMultiFrame := {|
                                             ((Eaddrof
                                                (Evar _zfh (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                (tptr (Tstruct ___gp_ZSTD_FrameHeader noattr))) ::
-                                             (Etempvar _t'23 (tptr tvoid)) ::
-                                             (Etempvar _t'24 tulong) ::
-                                             (Etempvar _t'25 tint) :: nil)))))
+                                             (Etempvar _t'24 (tptr tvoid)) ::
+                                             (Etempvar _t'25 tulong) ::
+                                             (Etempvar _t'26 tint) :: nil)))))
                                     (Sifthenelse (Ebinop Oeq
-                                                   (Etempvar _t'10 tulong)
+                                                   (Etempvar _t'9 tulong)
                                                    (Econst_int (Int.repr 0) tint)
                                                    tint)
                                       (Ssequence
                                         (Ssequence
                                           (Ssequence
-                                            (Sset _t'21
+                                            (Sset _t'22
                                               (Efield
                                                 (Ederef
                                                   (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -34172,49 +34411,65 @@ Definition f_ZSTD_decompressMultiFrame := {|
                                                 _ddictSet
                                                 (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))))
                                             (Ssequence
-                                              (Sset _t'22
+                                              (Sset _t'23
                                                 (Efield
                                                   (Evar _zfh (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                   _dictID tuint))
-                                              (Scall (Some _t'9)
+                                              (Scall (Some _t'8)
                                                 (Evar _ZSTD_DDictHashSet_getDDict 
                                                 (Tfunction
                                                   ((tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr)) ::
                                                    tuint :: nil)
                                                   (tptr (Tstruct _ZSTD_DDict_s noattr))
                                                   cc_default))
-                                                ((Etempvar _t'21 (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))) ::
-                                                 (Etempvar _t'22 tuint) ::
+                                                ((Etempvar _t'22 (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))) ::
+                                                 (Etempvar _t'23 tuint) ::
                                                  nil))))
                                           (Sset _frameDDict
-                                            (Etempvar _t'9 (tptr (Tstruct _ZSTD_DDict_s noattr)))))
+                                            (Etempvar _t'8 (tptr (Tstruct _ZSTD_DDict_s noattr)))))
                                         (Sifthenelse (Etempvar _frameDDict (tptr (Tstruct _ZSTD_DDict_s noattr)))
-                                          (Sset _ddict
-                                            (Etempvar _frameDDict (tptr (Tstruct _ZSTD_DDict_s noattr))))
+                                          (Ssequence
+                                            (Sset _loadDDict
+                                              (Etempvar _frameDDict (tptr (Tstruct _ZSTD_DDict_s noattr))))
+                                            (Ssequence
+                                              (Sset _t'21
+                                                (Efield
+                                                  (Ederef
+                                                    (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                    (Tstruct _ZSTD_DCtx_s noattr))
+                                                  _ddictLocal
+                                                  (tptr (Tstruct _ZSTD_DDict_s noattr))))
+                                              (Sifthenelse (Ebinop Oeq
+                                                             (Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr)))
+                                                             (Etempvar _t'21 (tptr (Tstruct _ZSTD_DDict_s noattr)))
+                                                             tint)
+                                                (Sset _ddict
+                                                  (Etempvar _frameDDict (tptr (Tstruct _ZSTD_DDict_s noattr))))
+                                                Sskip)))
                                           Sskip))
                                       Sskip))
                                   Sskip))
                               (Sloop
                                 (Ssequence
                                   (Ssequence
-                                    (Scall (Some _t'12)
+                                    (Scall (Some _t'11)
                                       (Evar _ZSTD_decompressBegin_usingDDict 
                                       (Tfunction
                                         ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
                                          (tptr (Tstruct _ZSTD_DDict_s noattr)) ::
                                          nil) tulong cc_default))
                                       ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                       (Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+                                       (Etempvar _loadDDict (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
                                        nil))
                                     (Sset _err_code__1
-                                      (Etempvar _t'12 tulong)))
+                                      (Etempvar _t'11 tulong)))
                                   (Ssequence
-                                    (Scall (Some _t'13)
+                                    (Scall (Some _t'12)
                                       (Evar _ERR_isError (Tfunction
                                                            (tulong :: nil)
                                                            tuint cc_default))
                                       ((Etempvar _err_code__1 tulong) :: nil))
-                                    (Sifthenelse (Etempvar _t'13 tuint)
+                                    (Sifthenelse (Etempvar _t'12 tuint)
                                       (Ssequence
                                         (Sloop Sskip Sbreak)
                                         (Ssequence
@@ -34236,196 +34491,199 @@ Definition f_ZSTD_decompressMultiFrame := {|
                                               (Sloop Sskip Sbreak)
                                               (Sreturn (Some (Etempvar _err_code__1 tulong)))))))
                                       Sskip)))
-                                Sbreak))
-                            (Sloop
-                              (Ssequence
-                                (Ssequence
-                                  (Scall (Some _t'14)
-                                    (Evar _ZSTD_decompressBegin_usingDict 
-                                    (Tfunction
-                                      ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                       (tptr tvoid) :: tulong :: nil) tulong
-                                      cc_default))
-                                    ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                     (Etempvar _dict (tptr tvoid)) ::
-                                     (Etempvar _dictSize tulong) :: nil))
-                                  (Sset _err_code__2 (Etempvar _t'14 tulong)))
-                                (Ssequence
-                                  (Scall (Some _t'15)
-                                    (Evar _ERR_isError (Tfunction
-                                                         (tulong :: nil)
-                                                         tuint cc_default))
-                                    ((Etempvar _err_code__2 tulong) :: nil))
-                                  (Sifthenelse (Etempvar _t'15 tuint)
-                                    (Ssequence
-                                      (Sloop Sskip Sbreak)
-                                      (Ssequence
-                                        (Sloop
-                                          (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                            (Scall None
-                                              (Evar __force_has_format_string 
-                                              (Tfunction
-                                                ((tptr tschar) :: nil) tvoid
-                                                {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                              ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                               nil))
-                                            Sskip)
-                                          Sbreak)
-                                        (Ssequence
-                                          (Sloop Sskip Sbreak)
-                                          (Ssequence
-                                            (Sloop Sskip Sbreak)
-                                            (Sreturn (Some (Etempvar _err_code__2 tulong)))))))
-                                    Sskip)))
-                              Sbreak))
-                          (Ssequence
-                            (Scall None
-                              (Evar _ZSTD_checkContinuity (Tfunction
-                                                            ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                                             (tptr tvoid) ::
-                                                             tulong :: nil)
-                                                            tvoid cc_default))
-                              ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                               (Etempvar _dst (tptr tvoid)) ::
-                               (Etempvar _dstCapacity tulong) :: nil))
+                                Sbreak)))
+                          (Sloop
                             (Ssequence
                               (Ssequence
-                                (Ssequence
-                                  (Scall (Some _t'16)
-                                    (Evar _ZSTD_decompressFrame (Tfunction
-                                                                  ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                                                   (tptr tvoid) ::
-                                                                   tulong ::
-                                                                   (tptr (tptr tvoid)) ::
-                                                                   (tptr tulong) ::
-                                                                   nil)
-                                                                  tulong
-                                                                  cc_default))
-                                    ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                     (Etempvar _dst (tptr tvoid)) ::
-                                     (Etempvar _dstCapacity tulong) ::
-                                     (Eaddrof (Evar _src (tptr tvoid))
-                                       (tptr (tptr tvoid))) ::
-                                     (Eaddrof (Evar _srcSize tulong)
-                                       (tptr tulong)) :: nil))
-                                  (Sset _res (Etempvar _t'16 tulong)))
-                                (Ssequence
-                                  (Sloop
+                                (Scall (Some _t'13)
+                                  (Evar _ZSTD_decompressBegin_usingDict 
+                                  (Tfunction
+                                    ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                     (tptr tvoid) :: tulong :: nil) tulong
+                                    cc_default))
+                                  ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+                                   (Etempvar _dict (tptr tvoid)) ::
+                                   (Etempvar _dictSize tulong) :: nil))
+                                (Sset _err_code__2 (Etempvar _t'13 tulong)))
+                              (Ssequence
+                                (Scall (Some _t'14)
+                                  (Evar _ERR_isError (Tfunction
+                                                       (tulong :: nil) tuint
+                                                       cc_default))
+                                  ((Etempvar _err_code__2 tulong) :: nil))
+                                (Sifthenelse (Etempvar _t'14 tuint)
+                                  (Ssequence
+                                    (Sloop Sskip Sbreak)
                                     (Ssequence
+                                      (Sloop
+                                        (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                          (Scall None
+                                            (Evar __force_has_format_string 
+                                            (Tfunction ((tptr tschar) :: nil)
+                                              tvoid
+                                              {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                            ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                             nil))
+                                          Sskip)
+                                        Sbreak)
                                       (Ssequence
-                                        (Scall (Some _t'17)
-                                          (Evar _ZSTD_getErrorCode (Tfunction
-                                                                    (tulong ::
-                                                                    nil) tint
-                                                                    cc_default))
-                                          ((Etempvar _res tulong) :: nil))
-                                        (Sifthenelse (Ebinop Oeq
-                                                       (Etempvar _t'17 tint)
-                                                       (Econst_int (Int.repr 10) tint)
-                                                       tint)
-                                          (Sset _t'18
-                                            (Ecast
-                                              (Ebinop Oeq
-                                                (Etempvar _moreThan1Frame tint)
-                                                (Econst_int (Int.repr 1) tint)
-                                                tint) tbool))
-                                          (Sset _t'18
-                                            (Econst_int (Int.repr 0) tint))))
-                                      (Sifthenelse (Etempvar _t'18 tint)
+                                        (Sloop Sskip Sbreak)
                                         (Ssequence
                                           (Sloop Sskip Sbreak)
-                                          (Ssequence
-                                            (Sloop
-                                              (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                                (Scall None
-                                                  (Evar __force_has_format_string 
-                                                  (Tfunction
-                                                    ((tptr tschar) :: nil)
-                                                    tvoid
-                                                    {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                                  ((Evar ___stringlit_zstd_52 (tarray tschar 357)) ::
-                                                   nil))
-                                                Sskip)
-                                              Sbreak)
-                                            (Ssequence
-                                              (Sloop Sskip Sbreak)
-                                              (Ssequence
-                                                (Sloop Sskip Sbreak)
-                                                (Sreturn (Some (Ecast
-                                                                 (Eunop Oneg
-                                                                   (Econst_int (Int.repr 72) tint)
-                                                                   tint)
-                                                                 tulong)))))))
-                                        Sskip))
-                                    Sbreak)
+                                          (Sreturn (Some (Etempvar _err_code__2 tulong)))))))
+                                  Sskip)))
+                            Sbreak))
+                        (Ssequence
+                          (Scall None
+                            (Evar _ZSTD_checkContinuity (Tfunction
+                                                          ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                                           (tptr tvoid) ::
+                                                           tulong :: nil)
+                                                          tvoid cc_default))
+                            ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+                             (Etempvar _dst (tptr tvoid)) ::
+                             (Etempvar _dstCapacity tulong) :: nil))
+                          (Ssequence
+                            (Ssequence
+                              (Ssequence
+                                (Scall (Some _t'15)
+                                  (Evar _ZSTD_decompressFrame (Tfunction
+                                                                ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                                                 (tptr tvoid) ::
+                                                                 tulong ::
+                                                                 (tptr (tptr tvoid)) ::
+                                                                 (tptr tulong) ::
+                                                                 nil) tulong
+                                                                cc_default))
+                                  ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+                                   (Etempvar _dst (tptr tvoid)) ::
+                                   (Etempvar _dstCapacity tulong) ::
+                                   (Eaddrof (Evar _src (tptr tvoid))
+                                     (tptr (tptr tvoid))) ::
+                                   (Eaddrof (Evar _srcSize tulong)
+                                     (tptr tulong)) :: nil))
+                                (Sset _res (Etempvar _t'15 tulong)))
+                              (Ssequence
+                                (Sloop
                                   (Ssequence
                                     (Ssequence
-                                      (Scall (Some _t'19)
-                                        (Evar _ZSTD_isError (Tfunction
-                                                              (tulong :: nil)
-                                                              tuint
-                                                              cc_default))
+                                      (Scall (Some _t'16)
+                                        (Evar _ZSTD_getErrorCode (Tfunction
+                                                                   (tulong ::
+                                                                    nil) tint
+                                                                   cc_default))
                                         ((Etempvar _res tulong) :: nil))
-                                      (Sifthenelse (Etempvar _t'19 tuint)
-                                        (Sreturn (Some (Etempvar _res tulong)))
-                                        Sskip))
-                                    (Ssequence
-                                      (Sifthenelse (Ebinop One
-                                                     (Etempvar _res tulong)
-                                                     (Econst_int (Int.repr 0) tint)
+                                      (Sifthenelse (Ebinop Oeq
+                                                     (Etempvar _t'16 tint)
+                                                     (Econst_int (Int.repr 10) tint)
                                                      tint)
-                                        (Sset _dst
-                                          (Ebinop Oadd
-                                            (Ecast
-                                              (Etempvar _dst (tptr tvoid))
-                                              (tptr tuchar))
-                                            (Etempvar _res tulong)
-                                            (tptr tuchar)))
-                                        Sskip)
-                                      (Sset _dstCapacity
-                                        (Ebinop Osub
-                                          (Etempvar _dstCapacity tulong)
-                                          (Etempvar _res tulong) tulong))))))
-                              (Sset _moreThan1Frame
-                                (Econst_int (Int.repr 1) tint)))))))
-                    Sskip)
+                                        (Sset _t'17
+                                          (Ecast
+                                            (Ebinop Oeq
+                                              (Etempvar _moreThan1Frame tint)
+                                              (Econst_int (Int.repr 1) tint)
+                                              tint) tbool))
+                                        (Sset _t'17
+                                          (Econst_int (Int.repr 0) tint))))
+                                    (Sifthenelse (Etempvar _t'17 tint)
+                                      (Ssequence
+                                        (Sloop Sskip Sbreak)
+                                        (Ssequence
+                                          (Sloop
+                                            (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                              (Scall None
+                                                (Evar __force_has_format_string 
+                                                (Tfunction
+                                                  ((tptr tschar) :: nil)
+                                                  tvoid
+                                                  {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                ((Evar ___stringlit_zstd_52 (tarray tschar 357)) ::
+                                                 nil))
+                                              Sskip)
+                                            Sbreak)
+                                          (Ssequence
+                                            (Sloop Sskip Sbreak)
+                                            (Ssequence
+                                              (Sloop Sskip Sbreak)
+                                              (Sreturn (Some (Ecast
+                                                               (Eunop Oneg
+                                                                 (Econst_int (Int.repr 72) tint)
+                                                                 tint)
+                                                               tulong)))))))
+                                      Sskip))
+                                  Sbreak)
+                                (Ssequence
+                                  (Ssequence
+                                    (Scall (Some _t'18)
+                                      (Evar _ZSTD_isError (Tfunction
+                                                            (tulong :: nil)
+                                                            tuint cc_default))
+                                      ((Etempvar _res tulong) :: nil))
+                                    (Sifthenelse (Etempvar _t'18 tuint)
+                                      (Sreturn (Some (Etempvar _res tulong)))
+                                      Sskip))
+                                  (Ssequence
+                                    (Sifthenelse (Ebinop One
+                                                   (Etempvar _res tulong)
+                                                   (Econst_int (Int.repr 0) tint)
+                                                   tint)
+                                      (Sset _dst
+                                        (Ebinop Oadd
+                                          (Ecast (Etempvar _dst (tptr tvoid))
+                                            (tptr tuchar))
+                                          (Etempvar _res tulong)
+                                          (tptr tuchar)))
+                                      Sskip)
+                                    (Sset _dstCapacity
+                                      (Ebinop Osub
+                                        (Etempvar _dstCapacity tulong)
+                                        (Etempvar _res tulong) tulong))))))
+                            (Sset _moreThan1Frame
+                              (Econst_int (Int.repr 1) tint))))))))
+                Sskip)
+              (Ssequence
+                (Sloop
                   (Ssequence
-                    (Sloop
+                    (Sset _t'20 (Evar _srcSize tulong))
+                    (Sifthenelse (Etempvar _t'20 tulong)
                       (Ssequence
-                        (Sset _t'20 (Evar _srcSize tulong))
-                        (Sifthenelse (Etempvar _t'20 tulong)
+                        (Sloop Sskip Sbreak)
+                        (Ssequence
+                          (Sloop
+                            (Sifthenelse (Econst_int (Int.repr 0) tint)
+                              (Scall None
+                                (Evar __force_has_format_string (Tfunction
+                                                                  ((tptr tschar) ::
+                                                                   nil) tvoid
+                                                                  {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                ((Evar ___stringlit_zstd_53 (tarray tschar 28)) ::
+                                 nil))
+                              Sskip)
+                            Sbreak)
                           (Ssequence
                             (Sloop Sskip Sbreak)
                             (Ssequence
-                              (Sloop
-                                (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                  (Scall None
-                                    (Evar __force_has_format_string (Tfunction
-                                                                    ((tptr tschar) ::
-                                                                    nil)
-                                                                    tvoid
-                                                                    {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                    ((Evar ___stringlit_zstd_53 (tarray tschar 28)) ::
-                                     nil))
-                                  Sskip)
-                                Sbreak)
-                              (Ssequence
-                                (Sloop Sskip Sbreak)
-                                (Ssequence
-                                  (Sloop Sskip Sbreak)
-                                  (Sreturn (Some (Ecast
-                                                   (Eunop Oneg
-                                                     (Econst_int (Int.repr 72) tint)
-                                                     tint) tulong)))))))
-                          Sskip))
-                      Sbreak)
-                    (Sreturn (Some (Ecast
-                                     (Ebinop Osub
-                                       (Ecast (Etempvar _dst (tptr tvoid))
-                                         (tptr tuchar))
-                                       (Ecast
-                                         (Etempvar _dststart (tptr tvoid))
-                                         (tptr tuchar)) tlong) tulong)))))))))))))
+                              (Sloop Sskip Sbreak)
+                              (Sreturn (Some (Ecast
+                                               (Eunop Oneg
+                                                 (Econst_int (Int.repr 72) tint)
+                                                 tint) tulong)))))))
+                      Sskip))
+                  Sbreak)
+                (Ssequence
+                  (Sifthenelse (Ebinop Oeq
+                                 (Ecast (Etempvar _dst (tptr tvoid))
+                                   (tptr tuchar))
+                                 (Ecast (Etempvar _dststart (tptr tvoid))
+                                   (tptr tuchar)) tint)
+                    (Sset _t'19 (Ecast (Econst_int (Int.repr 0) tint) tlong))
+                    (Sset _t'19
+                      (Ecast
+                        (Ebinop Osub
+                          (Ecast (Etempvar _dst (tptr tvoid)) (tptr tuchar))
+                          (Ecast (Etempvar _dststart (tptr tvoid))
+                            (tptr tuchar)) tlong) tlong)))
+                  (Sreturn (Some (Ecast (Etempvar _t'19 tlong) tulong))))))))))))
 |}.
 
 Definition f_ZSTD_decompress_usingDict := {|
@@ -36091,13 +36349,13 @@ Definition f_ZSTD_refDictContent := {|
   fn_params := ((_dctx, (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                 (_dict, (tptr tvoid)) :: (_dictSize, tulong) :: nil);
   fn_vars := nil;
-  fn_temps := ((_t'1, tlong) :: (_t'5, (tptr tvoid)) ::
-               (_t'4, (tptr tvoid)) :: (_t'3, (tptr tvoid)) ::
-               (_t'2, (tptr tvoid)) :: nil);
+  fn_temps := ((_t'1, tlong) :: (_t'6, (tptr tvoid)) ::
+               (_t'5, (tptr tvoid)) :: (_t'4, (tptr tvoid)) ::
+               (_t'3, (tptr tvoid)) :: (_t'2, (tptr tvoid)) :: nil);
   fn_body :=
 (Ssequence
   (Ssequence
-    (Sset _t'5
+    (Sset _t'6
       (Efield
         (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
           (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd (tptr tvoid)))
@@ -36105,7 +36363,7 @@ Definition f_ZSTD_refDictContent := {|
       (Efield
         (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
           (Tstruct _ZSTD_DCtx_s noattr)) _dictEnd (tptr tvoid))
-      (Etempvar _t'5 (tptr tvoid))))
+      (Etempvar _t'6 (tptr tvoid))))
   (Ssequence
     (Ssequence
       (Ssequence
@@ -36113,28 +36371,36 @@ Definition f_ZSTD_refDictContent := {|
           (Efield
             (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
               (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd (tptr tvoid)))
-        (Sifthenelse (Ebinop Oeq (Etempvar _t'2 (tptr tvoid))
-                       (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
-                       tint)
-          (Sset _t'1 (Ecast (Econst_int (Int.repr 0) tint) tlong))
-          (Ssequence
-            (Sset _t'3
-              (Efield
-                (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                  (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd
-                (tptr tvoid)))
+        (Ssequence
+          (Sset _t'3
+            (Efield
+              (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart (tptr tvoid)))
+          (Sifthenelse (Ebinop Oeq
+                         (Ecast (Etempvar _t'2 (tptr tvoid)) (tptr tschar))
+                         (Ecast (Etempvar _t'3 (tptr tvoid)) (tptr tschar))
+                         tint)
+            (Sset _t'1 (Ecast (Econst_int (Int.repr 0) tint) tlong))
             (Ssequence
               (Sset _t'4
                 (Efield
                   (Ederef
                     (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                    (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart (tptr tvoid)))
-              (Sset _t'1
-                (Ecast
-                  (Ebinop Osub
-                    (Ecast (Etempvar _t'3 (tptr tvoid)) (tptr tschar))
-                    (Ecast (Etempvar _t'4 (tptr tvoid)) (tptr tschar)) tlong)
-                  tlong))))))
+                    (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd
+                  (tptr tvoid)))
+              (Ssequence
+                (Sset _t'5
+                  (Efield
+                    (Ederef
+                      (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                      (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart
+                    (tptr tvoid)))
+                (Sset _t'1
+                  (Ecast
+                    (Ebinop Osub
+                      (Ecast (Etempvar _t'4 (tptr tvoid)) (tptr tschar))
+                      (Ecast (Etempvar _t'5 (tptr tvoid)) (tptr tschar))
+                      tlong) tlong)))))))
       (Sassign
         (Efield
           (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -37347,35 +37613,69 @@ Definition f_ZSTD_decompressBegin_usingDDict := {|
   fn_params := ((_dctx, (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                 (_ddict, (tptr (Tstruct _ZSTD_DDict_s noattr))) :: nil);
   fn_vars := nil;
-  fn_temps := ((_err_code, tulong) :: (_t'2, tuint) :: (_t'1, tulong) :: nil);
+  fn_temps := ((_dictStart, (tptr tschar)) :: (_dictSize, tulong) ::
+               (_dictEnd, (tptr tvoid)) :: (_err_code, tulong) ::
+               (_t'5, tuint) :: (_t'4, tulong) :: (_t'3, (tptr tschar)) ::
+               (_t'2, tulong) :: (_t'1, (tptr tvoid)) :: nil);
   fn_body :=
 (Ssequence
   (Sloop Sskip Sbreak)
   (Ssequence
     (Sifthenelse (Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr)))
       (Ssequence
-        (Sassign
-          (Efield
-            (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-              (Tstruct _ZSTD_DCtx_s noattr)) _ddictIsCold tint)
-          (Econst_int (Int.repr 1) tint))
-        (Sloop Sskip Sbreak))
+        (Ssequence
+          (Scall (Some _t'1)
+            (Evar _ZSTD_DDict_dictContent (Tfunction
+                                            ((tptr (Tstruct _ZSTD_DDict_s noattr)) ::
+                                             nil) (tptr tvoid) cc_default))
+            ((Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr))) :: nil))
+          (Sset _dictStart
+            (Ecast (Etempvar _t'1 (tptr tvoid)) (tptr tschar))))
+        (Ssequence
+          (Ssequence
+            (Scall (Some _t'2)
+              (Evar _ZSTD_DDict_dictSize (Tfunction
+                                           ((tptr (Tstruct _ZSTD_DDict_s noattr)) ::
+                                            nil) tulong cc_default))
+              ((Etempvar _ddict (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+               nil))
+            (Sset _dictSize (Etempvar _t'2 tulong)))
+          (Ssequence
+            (Ssequence
+              (Sifthenelse (Ebinop One (Etempvar _dictSize tulong)
+                             (Econst_int (Int.repr 0) tint) tint)
+                (Sset _t'3
+                  (Ecast
+                    (Ebinop Oadd (Etempvar _dictStart (tptr tschar))
+                      (Etempvar _dictSize tulong) (tptr tschar))
+                    (tptr tschar)))
+                (Sset _t'3
+                  (Ecast (Etempvar _dictStart (tptr tschar)) (tptr tschar))))
+              (Sset _dictEnd (Etempvar _t'3 (tptr tschar))))
+            (Ssequence
+              (Sassign
+                (Efield
+                  (Ederef
+                    (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                    (Tstruct _ZSTD_DCtx_s noattr)) _ddictIsCold tint)
+                (Econst_int (Int.repr 1) tint))
+              (Sloop Sskip Sbreak)))))
       Sskip)
     (Ssequence
       (Sloop
         (Ssequence
           (Ssequence
-            (Scall (Some _t'1)
+            (Scall (Some _t'4)
               (Evar _ZSTD_decompressBegin (Tfunction
                                             ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
                                              nil) tulong cc_default))
               ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) :: nil))
-            (Sset _err_code (Etempvar _t'1 tulong)))
+            (Sset _err_code (Etempvar _t'4 tulong)))
           (Ssequence
-            (Scall (Some _t'2)
+            (Scall (Some _t'5)
               (Evar _ERR_isError (Tfunction (tulong :: nil) tuint cc_default))
               ((Etempvar _err_code tulong) :: nil))
-            (Sifthenelse (Etempvar _t'2 tuint)
+            (Sifthenelse (Etempvar _t'5 tuint)
               (Ssequence
                 (Sloop Sskip Sbreak)
                 (Ssequence
@@ -39461,65 +39761,61 @@ Definition f_ZSTD_DCtx_reset := {|
                                                     nil) tvoid cc_default))
                 ((Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                  nil))
-              (Ssequence
+              (Sifthenelse (Ebinop Oeq (Etempvar _reset tint)
+                             (Econst_int (Int.repr 3) tint) tint)
                 (Ssequence
-                  (Sset _t'3
-                    (Efield
-                      (Ederef
-                        (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                        (Tstruct _ZSTD_DCtx_s noattr)) _staticSize tulong))
-                  (Sifthenelse (Eunop Onotbool (Etempvar _t'3 tulong) tint)
-                    (Ssequence
+                  (Ssequence
+                    (Sset _t'3
+                      (Efield
+                        (Ederef
+                          (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                          (Tstruct _ZSTD_DCtx_s noattr)) _staticSize tulong))
+                    (Sifthenelse (Eunop Onotbool (Etempvar _t'3 tulong) tint)
                       (Ssequence
-                        (Sset _t'4
-                          (Efield
-                            (Ederef
-                              (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                              (Tstruct _ZSTD_DCtx_s noattr)) _inBuff
-                            (tptr tschar)))
-                        (Scall None
-                          (Evar _ZSTD_customFreeP (Tfunction
-                                                    ((tptr tvoid) ::
-                                                     (tptr (Tstruct ___gp_ZSTD_customMem noattr)) ::
-                                                     nil) tvoid cc_default))
-                          ((Etempvar _t'4 (tptr tschar)) ::
-                           (Eaddrof
-                             (Efield
-                               (Ederef
-                                 (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                 (Tstruct _ZSTD_DCtx_s noattr)) _customMem
-                               (Tstruct ___gp_ZSTD_customMem noattr))
-                             (tptr (Tstruct ___gp_ZSTD_customMem noattr))) ::
-                           nil)))
-                      (Ssequence
-                        (Sassign
-                          (Efield
-                            (Ederef
-                              (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                              (Tstruct _ZSTD_DCtx_s noattr)) _inBuff
-                            (tptr tschar))
-                          (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)))
+                        (Ssequence
+                          (Sset _t'4
+                            (Efield
+                              (Ederef
+                                (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                (Tstruct _ZSTD_DCtx_s noattr)) _inBuff
+                              (tptr tschar)))
+                          (Scall None
+                            (Evar _ZSTD_customFreeP (Tfunction
+                                                      ((tptr tvoid) ::
+                                                       (tptr (Tstruct ___gp_ZSTD_customMem noattr)) ::
+                                                       nil) tvoid cc_default))
+                            ((Etempvar _t'4 (tptr tschar)) ::
+                             (Eaddrof
+                               (Efield
+                                 (Ederef
+                                   (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                   (Tstruct _ZSTD_DCtx_s noattr)) _customMem
+                                 (Tstruct ___gp_ZSTD_customMem noattr))
+                               (tptr (Tstruct ___gp_ZSTD_customMem noattr))) ::
+                             nil)))
                         (Ssequence
                           (Sassign
                             (Efield
                               (Ederef
                                 (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                (Tstruct _ZSTD_DCtx_s noattr)) _inBuffSize
-                              tulong) (Econst_int (Int.repr 0) tint))
-                          (Sassign
-                            (Efield
-                              (Ederef
-                                (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                (Tstruct _ZSTD_DCtx_s noattr)) _outBuffSize
-                              tulong) (Econst_int (Int.repr 0) tint)))))
-                    Sskip))
-                (Ssequence
-                  (Sassign
-                    (Efield
-                      (Ederef
-                        (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                        (Tstruct _ZSTD_DCtx_s noattr)) _oversizedDuration
-                      tulong) (Econst_int (Int.repr 0) tint))
+                                (Tstruct _ZSTD_DCtx_s noattr)) _inBuff
+                              (tptr tschar))
+                            (Ecast (Econst_int (Int.repr 0) tint)
+                              (tptr tvoid)))
+                          (Ssequence
+                            (Sassign
+                              (Efield
+                                (Ederef
+                                  (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                  (Tstruct _ZSTD_DCtx_s noattr)) _inBuffSize
+                                tulong) (Econst_int (Int.repr 0) tint))
+                            (Sassign
+                              (Efield
+                                (Ederef
+                                  (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                  (Tstruct _ZSTD_DCtx_s noattr)) _outBuffSize
+                                tulong) (Econst_int (Int.repr 0) tint)))))
+                      Sskip))
                   (Scall None
                     (Evar _memset (Tfunction
                                     ((tptr tvoid) :: tint :: tulong :: nil)
@@ -39530,7 +39826,8 @@ Definition f_ZSTD_DCtx_reset := {|
                          (Tstruct _ZSTD_DCtx_s noattr)) _litExtraBuffer
                        (tarray tuchar 65568)) ::
                      (Econst_int (Int.repr 0) tint) ::
-                     (Esizeof (tarray tuchar 65568) tulong) :: nil)))))))
+                     (Esizeof (tarray tuchar 65568) tulong) :: nil)))
+                Sskip))))
         Sskip))
     (Sreturn (Some (Econst_int (Int.repr 0) tint)))))
 |}.
@@ -40299,224 +40596,195 @@ Definition f_ZSTD_decompressStream := {|
                (_isSkipFrame, tint) :: (_loadedSize, tulong) ::
                (_err_code__5, tulong) :: (_toFlushSize, tulong) ::
                (_flushedSize, tulong) :: (_nextSrcSizeHint, tulong) ::
-               (_t'66, tint) :: (_t'65, tulong) :: (_t'64, tint) ::
-               (_t'63, tint) :: (_t'62, tulong) :: (_t'61, (tptr tschar)) ::
-               (_t'60, tulong) :: (_t'59, tuint) :: (_t'58, tulong) ::
-               (_t'57, tulong) :: (_t'56, tulong) :: (_t'55, tint) ::
-               (_t'54, tulong) :: (_t'53, tuint) :: (_t'52, tulong) ::
-               (_t'51, tulong) :: (_t'50, tint) :: (_t'49, (tptr tvoid)) ::
-               (_t'48, tint) :: (_t'47, tint) :: (_t'46, tulong) ::
-               (_t'45, tulong) :: (_t'44, tuint) :: (_t'43, tuint) ::
-               (_t'42, tulong) :: (_t'41, tuint) :: (_t'40, tint) ::
-               (_t'39, tuint) :: (_t'38, tulong) :: (_t'37, tuint) ::
-               (_t'36, tuint) :: (_t'35, tulong) ::
-               (_t'34, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
-               (_t'33, tint) :: (_t'32, tint) :: (_t'31, tint) ::
-               (_t'30, tint) :: (_t'29, tint) :: (_t'28, tint) ::
-               (_t'27, (tptr tschar)) :: (_t'26, tuint) :: (_t'25, tulong) ::
-               (_t'24, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
-               (_t'23, tulong) :: (_t'22, tint) :: (_t'21, tulong) ::
-               (_t'20, tint) :: (_t'19, tuint) :: (_t'18, tint) ::
-               (_t'17, tulong) :: (_t'16, tuint) :: (_t'15, tulong) ::
-               (_t'14, tuint) :: (_t'13, tint) :: (_t'12, tulong) ::
-               (_t'11, tulong) :: (_t'10, tulong) :: (_t'9, tulong) ::
-               (_t'8, tuint) :: (_t'7, tulong) :: (_t'6, (tptr tschar)) ::
-               (_t'5, (tptr tschar)) :: (_t'4, (tptr tschar)) ::
-               (_t'3, (tptr tschar)) :: (_t'2, (tptr tschar)) ::
-               (_t'1, (tptr tschar)) :: (_t'186, (tptr tvoid)) ::
-               (_t'185, (tptr tvoid)) :: (_t'184, tulong) ::
-               (_t'183, tulong) :: (_t'182, tulong) :: (_t'181, tulong) ::
-               (_t'180, (tptr tvoid)) :: (_t'179, (tptr tvoid)) ::
-               (_t'178, tulong) :: (_t'177, tulong) :: (_t'176, tulong) ::
-               (_t'175, tulong) :: (_t'174, tulong) :: (_t'173, tulong) ::
-               (_t'172, tulong) :: (_t'171, tulong) :: (_t'170, tulong) ::
-               (_t'169, tulong) :: (_t'168, tulong) :: (_t'167, tulong) ::
-               (_t'166, tint) :: (_t'165, tulong) ::
-               (_t'164, (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))) ::
-               (_t'163, tint) :: (_t'162, tulong) :: (_t'161, tulong) ::
-               (_t'160, tulong) :: (_t'159, tulong) :: (_t'158, tint) ::
-               (_t'157, tulong) :: (_t'156, tulong) :: (_t'155, tulong) ::
-               (_t'154, tint) :: (_t'153, tulong) :: (_t'152, tulong) ::
-               (_t'151, tint) :: (_t'150, tint) :: (_t'149, tulong) ::
-               (_t'148, tulong) :: (_t'147, tulong) :: (_t'146, tint) ::
-               (_t'145, tulong) :: (_t'144, tulong) ::
-               (_t'143, (tptr tschar)) :: (_t'142, tulong) ::
-               (_t'141, tint) :: (_t'140, tulong) ::
-               (_t'139, (tptr tschar)) :: (_t'138, (tptr tschar)) ::
-               (_t'137, (tptr tschar)) :: (_t'136, (tptr tschar)) ::
-               (_t'135, tint) :: (_t'134, tint) :: (_t'133, tulong) ::
-               (_t'132, tulong) :: (_t'131, (tptr tschar)) ::
+               (_t'76, tint) :: (_t'75, tulong) :: (_t'74, tint) ::
+               (_t'73, tlong) :: (_t'72, tlong) :: (_t'71, tint) ::
+               (_t'70, tulong) :: (_t'69, (tptr tschar)) ::
+               (_t'68, tulong) :: (_t'67, tlong) :: (_t'66, tuint) ::
+               (_t'65, tulong) :: (_t'64, tulong) :: (_t'63, tlong) ::
+               (_t'62, tlong) :: (_t'61, tulong) :: (_t'60, tlong) ::
+               (_t'59, tint) :: (_t'58, tulong) :: (_t'57, tlong) ::
+               (_t'56, tuint) :: (_t'55, tulong) :: (_t'54, tulong) ::
+               (_t'53, tlong) :: (_t'52, tint) :: (_t'51, (tptr tvoid)) ::
+               (_t'50, tint) :: (_t'49, tint) :: (_t'48, tulong) ::
+               (_t'47, tulong) :: (_t'46, tuint) :: (_t'45, tuint) ::
+               (_t'44, tulong) :: (_t'43, tuint) :: (_t'42, tint) ::
+               (_t'41, tuint) :: (_t'40, tulong) :: (_t'39, tuint) ::
+               (_t'38, tuint) :: (_t'37, tulong) ::
+               (_t'36, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+               (_t'35, tlong) :: (_t'34, tint) :: (_t'33, tint) ::
+               (_t'32, tint) :: (_t'31, tlong) :: (_t'30, tint) ::
+               (_t'29, tlong) :: (_t'28, tint) :: (_t'27, tint) ::
+               (_t'26, (tptr tschar)) :: (_t'25, tuint) :: (_t'24, tulong) ::
+               (_t'23, (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+               (_t'22, tulong) :: (_t'21, tint) :: (_t'20, tulong) ::
+               (_t'19, tint) :: (_t'18, tuint) :: (_t'17, tint) ::
+               (_t'16, tulong) :: (_t'15, tuint) :: (_t'14, tulong) ::
+               (_t'13, tlong) :: (_t'12, tuint) :: (_t'11, tint) ::
+               (_t'10, tulong) :: (_t'9, tulong) :: (_t'8, tulong) ::
+               (_t'7, tulong) :: (_t'6, tuint) :: (_t'5, tulong) ::
+               (_t'4, (tptr tschar)) :: (_t'3, (tptr tschar)) ::
+               (_t'2, (tptr tschar)) :: (_t'1, (tptr tschar)) ::
+               (_t'203, (tptr tvoid)) :: (_t'202, tulong) ::
+               (_t'201, tulong) :: (_t'200, tulong) :: (_t'199, tulong) ::
+               (_t'198, (tptr tvoid)) :: (_t'197, tulong) ::
+               (_t'196, tulong) :: (_t'195, tulong) :: (_t'194, tulong) ::
+               (_t'193, tulong) :: (_t'192, tulong) :: (_t'191, tulong) ::
+               (_t'190, tulong) :: (_t'189, tulong) :: (_t'188, tulong) ::
+               (_t'187, tulong) :: (_t'186, tulong) :: (_t'185, tint) ::
+               (_t'184, tulong) ::
+               (_t'183, (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))) ::
+               (_t'182, tint) :: (_t'181, tulong) :: (_t'180, tulong) ::
+               (_t'179, tulong) :: (_t'178, tulong) :: (_t'177, tint) ::
+               (_t'176, tulong) :: (_t'175, tulong) :: (_t'174, tulong) ::
+               (_t'173, tint) :: (_t'172, tulong) :: (_t'171, tulong) ::
+               (_t'170, tint) :: (_t'169, tint) :: (_t'168, tulong) ::
+               (_t'167, tulong) :: (_t'166, tulong) :: (_t'165, tint) ::
+               (_t'164, tulong) :: (_t'163, (tptr tschar)) ::
+               (_t'162, (tptr tschar)) :: (_t'161, tulong) ::
+               (_t'160, tulong) :: (_t'159, tint) :: (_t'158, tulong) ::
+               (_t'157, (tptr tschar)) :: (_t'156, (tptr tschar)) ::
+               (_t'155, (tptr tschar)) :: (_t'154, (tptr tschar)) ::
+               (_t'153, tint) :: (_t'152, tint) :: (_t'151, tulong) ::
+               (_t'150, (tptr tschar)) :: (_t'149, (tptr tschar)) ::
+               (_t'148, tulong) :: (_t'147, tint) :: (_t'146, tulong) ::
+               (_t'145, tulong) :: (_t'144, tulong) :: (_t'143, tulong) ::
+               (_t'142, tulong) :: (_t'141, tulong) :: (_t'140, tuint) ::
+               (_t'139, tint) :: (_t'138, tint) :: (_t'137, tuint) ::
+               (_t'136, tint) :: (_t'135, tuint) :: (_t'134, tuint) ::
+               (_t'133, tuint) :: (_t'132, tulong) :: (_t'131, tulong) ::
                (_t'130, tint) :: (_t'129, tulong) :: (_t'128, tulong) ::
-               (_t'127, tulong) :: (_t'126, tulong) :: (_t'125, tulong) ::
-               (_t'124, tulong) :: (_t'123, tuint) :: (_t'122, tint) ::
-               (_t'121, tint) :: (_t'120, tuint) :: (_t'119, tint) ::
-               (_t'118, tuint) :: (_t'117, tuint) :: (_t'116, tuint) ::
-               (_t'115, tulong) :: (_t'114, tulong) :: (_t'113, tint) ::
-               (_t'112, tulong) :: (_t'111, tulong) :: (_t'110, tulong) ::
-               (_t'109, (tptr tschar)) :: (_t'108, (tptr tschar)) ::
-               (_t'107, tulong) :: (_t'106, tulong) ::
-               (_t'105, (tptr tschar)) :: (_t'104, tulong) ::
-               (_t'103, tulong) :: (_t'102, tulong) :: (_t'101, tulong) ::
-               (_t'100, (tptr tschar)) :: (_t'99, tulong) ::
-               (_t'98, (tptr tschar)) :: (_t'97, tulong) ::
-               (_t'96, tulong) :: (_t'95, tulong) ::
-               (_t'94, (tptr tschar)) :: (_t'93, (tptr tschar)) ::
-               (_t'92, (tptr tschar)) :: (_t'91, (tptr tschar)) ::
-               (_t'90, (tptr tschar)) :: (_t'89, (tptr tschar)) ::
-               (_t'88, tulong) :: (_t'87, tulong) :: (_t'86, tuint) ::
-               (_t'85, tulong) :: (_t'84, tulong) :: (_t'83, tulong) ::
-               (_t'82, tint) :: (_t'81, (tptr tschar)) ::
-               (_t'80, (tptr tschar)) :: (_t'79, tint) ::
-               (_t'78, (tptr tschar)) :: (_t'77, tint) :: (_t'76, tulong) ::
-               (_t'75, tulong) :: (_t'74, tulong) :: (_t'73, tuint) ::
-               (_t'72, tulong) :: (_t'71, tulong) :: (_t'70, tulong) ::
-               (_t'69, tuint) :: (_t'68, tulong) :: (_t'67, tulong) :: nil);
+               (_t'127, tulong) :: (_t'126, (tptr tschar)) ::
+               (_t'125, (tptr tschar)) :: (_t'124, (tptr tschar)) ::
+               (_t'123, tulong) :: (_t'122, tulong) ::
+               (_t'121, (tptr tschar)) :: (_t'120, tulong) ::
+               (_t'119, tulong) :: (_t'118, tulong) :: (_t'117, tulong) ::
+               (_t'116, (tptr tschar)) :: (_t'115, tulong) ::
+               (_t'114, (tptr tschar)) :: (_t'113, tulong) ::
+               (_t'112, tulong) :: (_t'111, (tptr tschar)) ::
+               (_t'110, (tptr tschar)) :: (_t'109, tulong) ::
+               (_t'108, (tptr tschar)) :: (_t'107, (tptr tschar)) ::
+               (_t'106, (tptr tschar)) :: (_t'105, (tptr tschar)) ::
+               (_t'104, (tptr tschar)) :: (_t'103, tulong) ::
+               (_t'102, tulong) :: (_t'101, tuint) :: (_t'100, tulong) ::
+               (_t'99, tulong) :: (_t'98, tulong) :: (_t'97, tint) ::
+               (_t'96, (tptr tvoid)) :: (_t'95, (tptr tvoid)) ::
+               (_t'94, (tptr tvoid)) :: (_t'93, (tptr tschar)) ::
+               (_t'92, (tptr tvoid)) :: (_t'91, (tptr tschar)) ::
+               (_t'90, (tptr tschar)) :: (_t'89, tint) ::
+               (_t'88, (tptr tschar)) :: (_t'87, tint) :: (_t'86, tulong) ::
+               (_t'85, tulong) :: (_t'84, tulong) :: (_t'83, tuint) ::
+               (_t'82, tulong) :: (_t'81, tulong) :: (_t'80, tulong) ::
+               (_t'79, tuint) :: (_t'78, tulong) :: (_t'77, tulong) :: nil);
   fn_body :=
 (Ssequence
   (Ssequence
-    (Ssequence
-      (Sset _t'185
-        (Efield
-          (Ederef (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
-            (Tstruct _ZSTD_inBuffer_s noattr)) _src (tptr tvoid)))
-      (Sifthenelse (Ebinop One (Etempvar _t'185 (tptr tvoid))
-                     (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
-                     tint)
-        (Ssequence
-          (Sset _t'186
-            (Efield
-              (Ederef
-                (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
-                (Tstruct _ZSTD_inBuffer_s noattr)) _src (tptr tvoid)))
-          (Sset _t'1
-            (Ecast (Ecast (Etempvar _t'186 (tptr tvoid)) (tptr tschar))
-              (tptr tschar))))
-        (Sset _t'1
-          (Ecast
-            (Ecast (Evar _ZSTD_emptyBuffer (tarray tuchar 1)) (tptr tschar))
-            (tptr tschar)))))
-    (Sset _src (Etempvar _t'1 (tptr tschar))))
+    (Sset _t'203
+      (Efield
+        (Ederef (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
+          (Tstruct _ZSTD_inBuffer_s noattr)) _src (tptr tvoid)))
+    (Sset _src (Ecast (Etempvar _t'203 (tptr tvoid)) (tptr tschar))))
   (Ssequence
     (Ssequence
       (Ssequence
-        (Sset _t'183
+        (Sset _t'201
           (Efield
             (Ederef
               (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
               (Tstruct _ZSTD_inBuffer_s noattr)) _pos tulong))
-        (Sifthenelse (Ebinop One (Etempvar _t'183 tulong)
+        (Sifthenelse (Ebinop One (Etempvar _t'201 tulong)
                        (Econst_int (Int.repr 0) tint) tint)
           (Ssequence
-            (Sset _t'184
+            (Sset _t'202
               (Efield
                 (Ederef
                   (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
                   (Tstruct _ZSTD_inBuffer_s noattr)) _pos tulong))
-            (Sset _t'2
+            (Sset _t'1
               (Ecast
                 (Ebinop Oadd (Etempvar _src (tptr tschar))
-                  (Etempvar _t'184 tulong) (tptr tschar)) (tptr tschar))))
-          (Sset _t'2 (Ecast (Etempvar _src (tptr tschar)) (tptr tschar)))))
-      (Sset _istart (Etempvar _t'2 (tptr tschar))))
+                  (Etempvar _t'202 tulong) (tptr tschar)) (tptr tschar))))
+          (Sset _t'1 (Ecast (Etempvar _src (tptr tschar)) (tptr tschar)))))
+      (Sset _istart (Etempvar _t'1 (tptr tschar))))
     (Ssequence
       (Ssequence
         (Ssequence
-          (Sset _t'181
+          (Sset _t'199
             (Efield
               (Ederef
                 (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
                 (Tstruct _ZSTD_inBuffer_s noattr)) _size tulong))
-          (Sifthenelse (Ebinop One (Etempvar _t'181 tulong)
+          (Sifthenelse (Ebinop One (Etempvar _t'199 tulong)
                          (Econst_int (Int.repr 0) tint) tint)
             (Ssequence
-              (Sset _t'182
+              (Sset _t'200
                 (Efield
                   (Ederef
                     (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
                     (Tstruct _ZSTD_inBuffer_s noattr)) _size tulong))
-              (Sset _t'3
+              (Sset _t'2
                 (Ecast
                   (Ebinop Oadd (Etempvar _src (tptr tschar))
-                    (Etempvar _t'182 tulong) (tptr tschar)) (tptr tschar))))
-            (Sset _t'3 (Ecast (Etempvar _src (tptr tschar)) (tptr tschar)))))
-        (Sset _iend (Etempvar _t'3 (tptr tschar))))
+                    (Etempvar _t'200 tulong) (tptr tschar)) (tptr tschar))))
+            (Sset _t'2 (Ecast (Etempvar _src (tptr tschar)) (tptr tschar)))))
+        (Sset _iend (Etempvar _t'2 (tptr tschar))))
       (Ssequence
         (Sset _ip (Etempvar _istart (tptr tschar)))
         (Ssequence
           (Ssequence
-            (Ssequence
-              (Sset _t'179
-                (Efield
-                  (Ederef
-                    (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
-                    (Tstruct _ZSTD_outBuffer_s noattr)) _dst (tptr tvoid)))
-              (Sifthenelse (Ebinop One (Etempvar _t'179 (tptr tvoid))
-                             (Ecast (Econst_int (Int.repr 0) tint)
-                               (tptr tvoid)) tint)
-                (Ssequence
-                  (Sset _t'180
-                    (Efield
-                      (Ederef
-                        (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
-                        (Tstruct _ZSTD_outBuffer_s noattr)) _dst
-                      (tptr tvoid)))
-                  (Sset _t'4
-                    (Ecast
-                      (Ecast (Etempvar _t'180 (tptr tvoid)) (tptr tschar))
-                      (tptr tschar))))
-                (Sset _t'4
-                  (Ecast
-                    (Ecast (Evar _ZSTD_emptyBuffer (tarray tuchar 1))
-                      (tptr tschar)) (tptr tschar)))))
-            (Sset _dst (Etempvar _t'4 (tptr tschar))))
+            (Sset _t'198
+              (Efield
+                (Ederef
+                  (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
+                  (Tstruct _ZSTD_outBuffer_s noattr)) _dst (tptr tvoid)))
+            (Sset _dst (Ecast (Etempvar _t'198 (tptr tvoid)) (tptr tschar))))
           (Ssequence
             (Ssequence
               (Ssequence
-                (Sset _t'177
+                (Sset _t'196
                   (Efield
                     (Ederef
                       (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
                       (Tstruct _ZSTD_outBuffer_s noattr)) _pos tulong))
-                (Sifthenelse (Ebinop One (Etempvar _t'177 tulong)
+                (Sifthenelse (Ebinop One (Etempvar _t'196 tulong)
                                (Econst_int (Int.repr 0) tint) tint)
                   (Ssequence
-                    (Sset _t'178
+                    (Sset _t'197
                       (Efield
                         (Ederef
                           (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
                           (Tstruct _ZSTD_outBuffer_s noattr)) _pos tulong))
-                    (Sset _t'5
+                    (Sset _t'3
                       (Ecast
                         (Ebinop Oadd (Etempvar _dst (tptr tschar))
-                          (Etempvar _t'178 tulong) (tptr tschar))
+                          (Etempvar _t'197 tulong) (tptr tschar))
                         (tptr tschar))))
-                  (Sset _t'5
+                  (Sset _t'3
                     (Ecast (Etempvar _dst (tptr tschar)) (tptr tschar)))))
-              (Sset _ostart (Etempvar _t'5 (tptr tschar))))
+              (Sset _ostart (Etempvar _t'3 (tptr tschar))))
             (Ssequence
               (Ssequence
                 (Ssequence
-                  (Sset _t'175
+                  (Sset _t'194
                     (Efield
                       (Ederef
                         (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
                         (Tstruct _ZSTD_outBuffer_s noattr)) _size tulong))
-                  (Sifthenelse (Ebinop One (Etempvar _t'175 tulong)
+                  (Sifthenelse (Ebinop One (Etempvar _t'194 tulong)
                                  (Econst_int (Int.repr 0) tint) tint)
                     (Ssequence
-                      (Sset _t'176
+                      (Sset _t'195
                         (Efield
                           (Ederef
                             (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
                             (Tstruct _ZSTD_outBuffer_s noattr)) _size tulong))
-                      (Sset _t'6
+                      (Sset _t'4
                         (Ecast
                           (Ebinop Oadd (Etempvar _dst (tptr tschar))
-                            (Etempvar _t'176 tulong) (tptr tschar))
+                            (Etempvar _t'195 tulong) (tptr tschar))
                           (tptr tschar))))
-                    (Sset _t'6
+                    (Sset _t'4
                       (Ecast (Etempvar _dst (tptr tschar)) (tptr tschar)))))
-                (Sset _oend (Etempvar _t'6 (tptr tschar))))
+                (Sset _oend (Etempvar _t'4 (tptr tschar))))
               (Ssequence
                 (Sassign (Evar _op (tptr tschar))
                   (Etempvar _ostart (tptr tschar)))
@@ -40527,35 +40795,35 @@ Definition f_ZSTD_decompressStream := {|
                     (Ssequence
                       (Sloop
                         (Ssequence
-                          (Sset _t'171
+                          (Sset _t'190
                             (Efield
                               (Ederef
                                 (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
                                 (Tstruct _ZSTD_inBuffer_s noattr)) _pos
                               tulong))
                           (Ssequence
-                            (Sset _t'172
+                            (Sset _t'191
                               (Efield
                                 (Ederef
                                   (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
                                   (Tstruct _ZSTD_inBuffer_s noattr)) _size
                                 tulong))
-                            (Sifthenelse (Ebinop Ogt (Etempvar _t'171 tulong)
-                                           (Etempvar _t'172 tulong) tint)
+                            (Sifthenelse (Ebinop Ogt (Etempvar _t'190 tulong)
+                                           (Etempvar _t'191 tulong) tint)
                               (Ssequence
                                 (Sloop Sskip Sbreak)
                                 (Ssequence
                                   (Sloop
                                     (Sifthenelse (Econst_int (Int.repr 0) tint)
                                       (Ssequence
-                                        (Sset _t'173
+                                        (Sset _t'192
                                           (Efield
                                             (Ederef
                                               (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
                                               (Tstruct _ZSTD_inBuffer_s noattr))
                                             _pos tulong))
                                         (Ssequence
-                                          (Sset _t'174
+                                          (Sset _t'193
                                             (Efield
                                               (Ederef
                                                 (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
@@ -40567,9 +40835,9 @@ Definition f_ZSTD_decompressStream := {|
                                               tvoid
                                               {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
                                             ((Evar ___stringlit_zstd_64 (tarray tschar 37)) ::
-                                             (Ecast (Etempvar _t'173 tulong)
+                                             (Ecast (Etempvar _t'192 tulong)
                                                tuint) ::
-                                             (Ecast (Etempvar _t'174 tulong)
+                                             (Ecast (Etempvar _t'193 tulong)
                                                tuint) :: nil))))
                                       Sskip)
                                     Sbreak)
@@ -40586,36 +40854,36 @@ Definition f_ZSTD_decompressStream := {|
                       (Ssequence
                         (Sloop
                           (Ssequence
-                            (Sset _t'167
+                            (Sset _t'186
                               (Efield
                                 (Ederef
                                   (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
                                   (Tstruct _ZSTD_outBuffer_s noattr)) _pos
                                 tulong))
                             (Ssequence
-                              (Sset _t'168
+                              (Sset _t'187
                                 (Efield
                                   (Ederef
                                     (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
                                     (Tstruct _ZSTD_outBuffer_s noattr)) _size
                                   tulong))
                               (Sifthenelse (Ebinop Ogt
-                                             (Etempvar _t'167 tulong)
-                                             (Etempvar _t'168 tulong) tint)
+                                             (Etempvar _t'186 tulong)
+                                             (Etempvar _t'187 tulong) tint)
                                 (Ssequence
                                   (Sloop Sskip Sbreak)
                                   (Ssequence
                                     (Sloop
                                       (Sifthenelse (Econst_int (Int.repr 0) tint)
                                         (Ssequence
-                                          (Sset _t'169
+                                          (Sset _t'188
                                             (Efield
                                               (Ederef
                                                 (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
                                                 (Tstruct _ZSTD_outBuffer_s noattr))
                                               _pos tulong))
                                           (Ssequence
-                                            (Sset _t'170
+                                            (Sset _t'189
                                               (Efield
                                                 (Ederef
                                                   (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
@@ -40628,10 +40896,10 @@ Definition f_ZSTD_decompressStream := {|
                                                 {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
                                               ((Evar ___stringlit_zstd_65 (tarray tschar 38)) ::
                                                (Ecast
-                                                 (Etempvar _t'169 tulong)
+                                                 (Etempvar _t'188 tulong)
                                                  tuint) ::
                                                (Ecast
-                                                 (Etempvar _t'170 tulong)
+                                                 (Etempvar _t'189 tulong)
                                                  tuint) :: nil))))
                                         Sskip)
                                       Sbreak)
@@ -40651,7 +40919,7 @@ Definition f_ZSTD_decompressStream := {|
                             (Sloop
                               (Ssequence
                                 (Ssequence
-                                  (Scall (Some _t'7)
+                                  (Scall (Some _t'5)
                                     (Evar _ZSTD_checkOutBuffer (Tfunction
                                                                  ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
                                                                   (tptr (Tstruct _ZSTD_outBuffer_s noattr)) ::
@@ -40660,14 +40928,14 @@ Definition f_ZSTD_decompressStream := {|
                                     ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                                      (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr))) ::
                                      nil))
-                                  (Sset _err_code (Etempvar _t'7 tulong)))
+                                  (Sset _err_code (Etempvar _t'5 tulong)))
                                 (Ssequence
-                                  (Scall (Some _t'8)
+                                  (Scall (Some _t'6)
                                     (Evar _ERR_isError (Tfunction
                                                          (tulong :: nil)
                                                          tuint cc_default))
                                     ((Etempvar _err_code tulong) :: nil))
-                                  (Sifthenelse (Etempvar _t'8 tuint)
+                                  (Sifthenelse (Etempvar _t'6 tuint)
                                     (Ssequence
                                       (Sloop Sskip Sbreak)
                                       (Ssequence
@@ -40693,13 +40961,13 @@ Definition f_ZSTD_decompressStream := {|
                               (Swhile
                                 (Etempvar _someMoreWork tuint)
                                 (Ssequence
-                                  (Sset _t'82
+                                  (Sset _t'97
                                     (Efield
                                       (Ederef
                                         (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                         (Tstruct _ZSTD_DCtx_s noattr))
                                       _streamStage tint))
-                                  (Sswitch (Etempvar _t'82 tint)
+                                  (Sswitch (Etempvar _t'97 tint)
                                     (LScons (Some 0)
                                       (Ssequence
                                         (Sloop Sskip Sbreak)
@@ -40718,7 +40986,7 @@ Definition f_ZSTD_decompressStream := {|
                                                   (Ssequence
                                                     (Ssequence
                                                       (Ssequence
-                                                        (Sset _t'9
+                                                        (Sset _t'7
                                                           (Ecast
                                                             (Econst_int (Int.repr 0) tint)
                                                             tulong))
@@ -40728,10 +40996,10 @@ Definition f_ZSTD_decompressStream := {|
                                                               (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                               (Tstruct _ZSTD_DCtx_s noattr))
                                                             _outEnd tulong)
-                                                          (Etempvar _t'9 tulong)))
-                                                      (Sset _t'10
+                                                          (Etempvar _t'7 tulong)))
+                                                      (Sset _t'8
                                                         (Ecast
-                                                          (Etempvar _t'9 tulong)
+                                                          (Etempvar _t'7 tulong)
                                                           tulong)))
                                                     (Sassign
                                                       (Efield
@@ -40739,10 +41007,10 @@ Definition f_ZSTD_decompressStream := {|
                                                           (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                           (Tstruct _ZSTD_DCtx_s noattr))
                                                         _outStart tulong)
-                                                      (Etempvar _t'10 tulong)))
-                                                  (Sset _t'11
+                                                      (Etempvar _t'8 tulong)))
+                                                  (Sset _t'9
                                                     (Ecast
-                                                      (Etempvar _t'10 tulong)
+                                                      (Etempvar _t'8 tulong)
                                                       tulong)))
                                                 (Sassign
                                                   (Efield
@@ -40750,14 +41018,14 @@ Definition f_ZSTD_decompressStream := {|
                                                       (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                       (Tstruct _ZSTD_DCtx_s noattr))
                                                     _inPos tulong)
-                                                  (Etempvar _t'11 tulong)))
+                                                  (Etempvar _t'9 tulong)))
                                               (Sassign
                                                 (Efield
                                                   (Ederef
                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                   _lhSize tulong)
-                                                (Etempvar _t'11 tulong)))
+                                                (Etempvar _t'9 tulong)))
                                             (Ssequence
                                               (Sassign
                                                 (Efield
@@ -40788,20 +41056,20 @@ Definition f_ZSTD_decompressStream := {|
                                           (Ssequence
                                             (Ssequence
                                               (Ssequence
-                                                (Sset _t'165
+                                                (Sset _t'184
                                                   (Efield
                                                     (Ederef
                                                       (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                       (Tstruct _ZSTD_DCtx_s noattr))
                                                     _lhSize tulong))
                                                 (Ssequence
-                                                  (Sset _t'166
+                                                  (Sset _t'185
                                                     (Efield
                                                       (Ederef
                                                         (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                         (Tstruct _ZSTD_DCtx_s noattr))
                                                       _format tint))
-                                                  (Scall (Some _t'12)
+                                                  (Scall (Some _t'10)
                                                     (Evar _ZSTD_getFrameHeader_advanced 
                                                     (Tfunction
                                                       ((tptr (Tstruct ___gp_ZSTD_FrameHeader noattr)) ::
@@ -40822,37 +41090,37 @@ Definition f_ZSTD_decompressStream := {|
                                                          (Tstruct _ZSTD_DCtx_s noattr))
                                                        _headerBuffer
                                                        (tarray tuchar 18)) ::
-                                                     (Etempvar _t'165 tulong) ::
-                                                     (Etempvar _t'166 tint) ::
+                                                     (Etempvar _t'184 tulong) ::
+                                                     (Etempvar _t'185 tint) ::
                                                      nil))))
                                               (Sset _hSize
-                                                (Etempvar _t'12 tulong)))
+                                                (Etempvar _t'10 tulong)))
                                             (Ssequence
                                               (Ssequence
                                                 (Ssequence
-                                                  (Sset _t'163
+                                                  (Sset _t'182
                                                     (Efield
                                                       (Ederef
                                                         (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                         (Tstruct _ZSTD_DCtx_s noattr))
                                                       _refMultipleDDicts
                                                       tint))
-                                                  (Sifthenelse (Etempvar _t'163 tint)
+                                                  (Sifthenelse (Etempvar _t'182 tint)
                                                     (Ssequence
-                                                      (Sset _t'164
+                                                      (Sset _t'183
                                                         (Efield
                                                           (Ederef
                                                             (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                             (Tstruct _ZSTD_DCtx_s noattr))
                                                           _ddictSet
                                                           (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr))))
-                                                      (Sset _t'13
+                                                      (Sset _t'11
                                                         (Ecast
-                                                          (Etempvar _t'164 (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr)))
+                                                          (Etempvar _t'183 (tptr (Tstruct ___gp_ZSTD_DDictHashSet noattr)))
                                                           tbool)))
-                                                    (Sset _t'13
+                                                    (Sset _t'11
                                                       (Econst_int (Int.repr 0) tint))))
-                                                (Sifthenelse (Etempvar _t'13 tint)
+                                                (Sifthenelse (Etempvar _t'11 tint)
                                                   (Scall None
                                                     (Evar _ZSTD_DCtx_selectFrameDDict 
                                                     (Tfunction
@@ -40863,14 +41131,14 @@ Definition f_ZSTD_decompressStream := {|
                                                   Sskip))
                                               (Ssequence
                                                 (Ssequence
-                                                  (Scall (Some _t'14)
+                                                  (Scall (Some _t'12)
                                                     (Evar _ZSTD_isError 
                                                     (Tfunction
                                                       (tulong :: nil) tuint
                                                       cc_default))
                                                     ((Etempvar _hSize tulong) ::
                                                      nil))
-                                                  (Sifthenelse (Etempvar _t'14 tuint)
+                                                  (Sifthenelse (Etempvar _t'12 tuint)
                                                     (Sreturn (Some (Etempvar _hSize tulong)))
                                                     Sskip))
                                                 (Ssequence
@@ -40880,7 +41148,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                  tint)
                                                     (Ssequence
                                                       (Ssequence
-                                                        (Sset _t'162
+                                                        (Sset _t'181
                                                           (Efield
                                                             (Ederef
                                                               (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -40889,15 +41157,30 @@ Definition f_ZSTD_decompressStream := {|
                                                         (Sset _toLoad
                                                           (Ebinop Osub
                                                             (Etempvar _hSize tulong)
-                                                            (Etempvar _t'162 tulong)
+                                                            (Etempvar _t'181 tulong)
                                                             tulong)))
                                                       (Ssequence
-                                                        (Sset _remainingInput
-                                                          (Ecast
-                                                            (Ebinop Osub
+                                                        (Ssequence
+                                                          (Sifthenelse 
+                                                            (Ebinop Oeq
                                                               (Etempvar _iend (tptr tschar))
                                                               (Etempvar _ip (tptr tschar))
-                                                              tlong) tulong))
+                                                              tint)
+                                                            (Sset _t'13
+                                                              (Ecast
+                                                                (Econst_int (Int.repr 0) tint)
+                                                                tlong))
+                                                            (Sset _t'13
+                                                              (Ecast
+                                                                (Ebinop Osub
+                                                                  (Etempvar _iend (tptr tschar))
+                                                                  (Etempvar _ip (tptr tschar))
+                                                                  tlong)
+                                                                tlong)))
+                                                          (Sset _remainingInput
+                                                            (Ecast
+                                                              (Etempvar _t'13 tlong)
+                                                              tulong)))
                                                         (Ssequence
                                                           (Sifthenelse 
                                                             (Ebinop Ogt
@@ -40912,7 +41195,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                   tint)
                                                                 (Ssequence
                                                                   (Ssequence
-                                                                    (Sset _t'161
+                                                                    (Sset _t'180
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -40935,13 +41218,13 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _headerBuffer
                                                                     (tarray tuchar 18))
-                                                                    (Etempvar _t'161 tulong)
+                                                                    (Etempvar _t'180 tulong)
                                                                     (tptr tuchar)) ::
                                                                     (Etempvar _ip (tptr tschar)) ::
                                                                     (Etempvar _remainingInput tulong) ::
                                                                     nil)))
                                                                   (Ssequence
-                                                                    (Sset _t'160
+                                                                    (Sset _t'179
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -40956,13 +41239,13 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _lhSize
                                                                     tulong)
                                                                     (Ebinop Oadd
-                                                                    (Etempvar _t'160 tulong)
+                                                                    (Etempvar _t'179 tulong)
                                                                     (Etempvar _remainingInput tulong)
                                                                     tulong))))
                                                                 Sskip)
                                                               (Ssequence
                                                                 (Ssequence
-                                                                  (Sset _t'159
+                                                                  (Sset _t'178
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
@@ -40976,13 +41259,13 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_inBuffer_s noattr))
                                                                     _pos
                                                                     tulong)
-                                                                    (Etempvar _t'159 tulong)))
+                                                                    (Etempvar _t'178 tulong)))
                                                                 (Ssequence
                                                                   (Sloop
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'157
+                                                                    (Sset _t'176
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -40990,14 +41273,14 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _lhSize
                                                                     tulong))
                                                                     (Ssequence
-                                                                    (Sset _t'158
+                                                                    (Sset _t'177
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _format
                                                                     tint))
-                                                                    (Scall (Some _t'15)
+                                                                    (Scall (Some _t'14)
                                                                     (Evar _ZSTD_getFrameHeader_advanced 
                                                                     (Tfunction
                                                                     ((tptr (Tstruct ___gp_ZSTD_FrameHeader noattr)) ::
@@ -41021,13 +41304,13 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _headerBuffer
                                                                     (tarray tuchar 18)) ::
-                                                                    (Etempvar _t'157 tulong) ::
-                                                                    (Etempvar _t'158 tint) ::
+                                                                    (Etempvar _t'176 tulong) ::
+                                                                    (Etempvar _t'177 tint) ::
                                                                     nil))))
                                                                     (Sset _err_code__1
-                                                                    (Etempvar _t'15 tulong)))
+                                                                    (Etempvar _t'14 tulong)))
                                                                     (Ssequence
-                                                                    (Scall (Some _t'16)
+                                                                    (Scall (Some _t'15)
                                                                     (Evar _ERR_isError 
                                                                     (Tfunction
                                                                     (tulong ::
@@ -41036,7 +41319,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     cc_default))
                                                                     ((Etempvar _err_code__1 tulong) ::
                                                                     nil))
-                                                                    (Sifthenelse (Etempvar _t'16 tuint)
+                                                                    (Sifthenelse (Etempvar _t'15 tuint)
                                                                     (Ssequence
                                                                     (Sloop
                                                                     Sskip
@@ -41069,7 +41352,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                   (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'154
+                                                                    (Sset _t'173
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41078,11 +41361,11 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tint))
                                                                     (Sifthenelse 
                                                                     (Ebinop Oeq
-                                                                    (Etempvar _t'154 tint)
+                                                                    (Etempvar _t'173 tint)
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     tint)
                                                                     (Ssequence
-                                                                    (Sset _t'155
+                                                                    (Sset _t'174
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41091,24 +41374,24 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                     (Sifthenelse 
                                                                     (Ebinop Olt
-                                                                    (Etempvar _t'155 tulong)
+                                                                    (Etempvar _t'174 tulong)
                                                                     (Econst_int (Int.repr 4) tint)
                                                                     tint)
-                                                                    (Sset _t'18
+                                                                    (Sset _t'17
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 1) tint)
                                                                     tbool))
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'156
+                                                                    (Sset _t'175
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _lhSize
                                                                     tulong))
-                                                                    (Scall (Some _t'19)
+                                                                    (Scall (Some _t'18)
                                                                     (Evar _ZSTD_isSkippableFrame 
                                                                     (Tfunction
                                                                     ((tptr tvoid) ::
@@ -41122,22 +41405,22 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _headerBuffer
                                                                     (tarray tuchar 18)) ::
-                                                                    (Etempvar _t'156 tulong) ::
+                                                                    (Etempvar _t'175 tulong) ::
                                                                     nil)))
-                                                                    (Sset _t'18
+                                                                    (Sset _t'17
                                                                     (Ecast
-                                                                    (Etempvar _t'19 tuint)
+                                                                    (Etempvar _t'18 tuint)
                                                                     tbool)))
-                                                                    (Sset _t'18
+                                                                    (Sset _t'17
                                                                     (Ecast
-                                                                    (Etempvar _t'18 tint)
+                                                                    (Etempvar _t'17 tint)
                                                                     tbool)))))
-                                                                    (Sset _t'18
+                                                                    (Sset _t'17
                                                                     (Econst_int (Int.repr 0) tint))))
-                                                                    (Sifthenelse (Etempvar _t'18 tint)
+                                                                    (Sifthenelse (Etempvar _t'17 tint)
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'153
+                                                                    (Sset _t'172
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41146,21 +41429,21 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                     (Sifthenelse 
                                                                     (Ebinop Olt
-                                                                    (Etempvar _t'153 tulong)
+                                                                    (Etempvar _t'172 tulong)
                                                                     (Econst_int (Int.repr 4) tint)
                                                                     tint)
-                                                                    (Sset _t'17
+                                                                    (Sset _t'16
                                                                     (Ecast
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 8) tint)
                                                                     tulong)
                                                                     tulong))
-                                                                    (Sset _t'17
+                                                                    (Sset _t'16
                                                                     (Ecast
                                                                     (Etempvar _hSize tulong)
                                                                     tulong))))
                                                                     (Ssequence
-                                                                    (Sset _t'152
+                                                                    (Sset _t'171
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41169,14 +41452,14 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                     (Sreturn (Some 
                                                                     (Ebinop Osub
-                                                                    (Etempvar _t'17 tulong)
-                                                                    (Etempvar _t'152 tulong)
+                                                                    (Etempvar _t'16 tulong)
+                                                                    (Etempvar _t'171 tulong)
                                                                     tulong)))))
                                                                     Sskip))
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'151
+                                                                    (Sset _t'170
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41185,27 +41468,27 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tint))
                                                                     (Sifthenelse 
                                                                     (Ebinop Oeq
-                                                                    (Etempvar _t'151 tint)
+                                                                    (Etempvar _t'170 tint)
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     tint)
-                                                                    (Sset _t'20
+                                                                    (Sset _t'19
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 6) tint)
                                                                     tint))
-                                                                    (Sset _t'20
+                                                                    (Sset _t'19
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 2) tint)
                                                                     tint))))
                                                                     (Sifthenelse 
                                                                     (Ebinop Ogt
                                                                     (Ecast
-                                                                    (Etempvar _t'20 tint)
+                                                                    (Etempvar _t'19 tint)
                                                                     tulong)
                                                                     (Etempvar _hSize tulong)
                                                                     tint)
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'150
+                                                                    (Sset _t'169
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41214,29 +41497,29 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tint))
                                                                     (Sifthenelse 
                                                                     (Ebinop Oeq
-                                                                    (Etempvar _t'150 tint)
+                                                                    (Etempvar _t'169 tint)
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     tint)
-                                                                    (Sset _t'22
+                                                                    (Sset _t'21
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 6) tint)
                                                                     tint))
-                                                                    (Sset _t'22
+                                                                    (Sset _t'21
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 2) tint)
                                                                     tint))))
-                                                                    (Sset _t'21
+                                                                    (Sset _t'20
                                                                     (Ecast
                                                                     (Ecast
-                                                                    (Etempvar _t'22 tint)
+                                                                    (Etempvar _t'21 tint)
                                                                     tulong)
                                                                     tulong)))
-                                                                    (Sset _t'21
+                                                                    (Sset _t'20
                                                                     (Ecast
                                                                     (Etempvar _hSize tulong)
                                                                     tulong))))
                                                                     (Ssequence
-                                                                    (Sset _t'148
+                                                                    (Sset _t'167
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41244,20 +41527,20 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _lhSize
                                                                     tulong))
                                                                     (Ssequence
-                                                                    (Sset _t'149
+                                                                    (Sset _t'168
                                                                     (Evar _ZSTD_blockHeaderSize tulong))
                                                                     (Sreturn (Some 
                                                                     (Ebinop Oadd
                                                                     (Ebinop Osub
-                                                                    (Etempvar _t'21 tulong)
-                                                                    (Etempvar _t'148 tulong)
+                                                                    (Etempvar _t'20 tulong)
+                                                                    (Etempvar _t'167 tulong)
                                                                     tulong)
-                                                                    (Etempvar _t'149 tulong)
+                                                                    (Etempvar _t'168 tulong)
                                                                     tulong))))))))))
                                                             Sskip)
                                                           (Ssequence
                                                             (Ssequence
-                                                              (Sset _t'147
+                                                              (Sset _t'166
                                                                 (Efield
                                                                   (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41280,7 +41563,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _headerBuffer
                                                                     (tarray tuchar 18))
-                                                                   (Etempvar _t'147 tulong)
+                                                                   (Etempvar _t'166 tulong)
                                                                    (tptr tuchar)) ::
                                                                  (Etempvar _ip (tptr tschar)) ::
                                                                  (Etempvar _toLoad tulong) ::
@@ -41307,7 +41590,7 @@ Definition f_ZSTD_decompressStream := {|
                                                       (Ssequence
                                                         (Ssequence
                                                           (Ssequence
-                                                            (Sset _t'145
+                                                            (Sset _t'164
                                                               (Efield
                                                                 (Efield
                                                                   (Ederef
@@ -41319,14 +41602,14 @@ Definition f_ZSTD_decompressStream := {|
                                                                 tulong))
                                                             (Sifthenelse 
                                                               (Ebinop One
-                                                                (Etempvar _t'145 tulong)
+                                                                (Etempvar _t'164 tulong)
                                                                 (Ebinop Osub
                                                                   (Econst_long (Int64.repr 0) tulong)
                                                                   (Econst_int (Int.repr 1) tint)
                                                                   tulong)
                                                                 tint)
                                                               (Ssequence
-                                                                (Sset _t'146
+                                                                (Sset _t'165
                                                                   (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -41336,21 +41619,41 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _frameType
                                                                     tint))
-                                                                (Sset _t'28
+                                                                (Sset _t'27
                                                                   (Ecast
                                                                     (Ebinop One
-                                                                    (Etempvar _t'146 tint)
+                                                                    (Etempvar _t'165 tint)
                                                                     (Econst_int (Int.repr 1) tint)
                                                                     tint)
                                                                     tbool)))
-                                                              (Sset _t'28
+                                                              (Sset _t'27
                                                                 (Econst_int (Int.repr 0) tint))))
-                                                          (Sifthenelse (Etempvar _t'28 tint)
+                                                          (Sifthenelse (Etempvar _t'27 tint)
                                                             (Ssequence
-                                                              (Sset _t'143
-                                                                (Evar _op (tptr tschar)))
                                                               (Ssequence
-                                                                (Sset _t'144
+                                                                (Sset _t'162
+                                                                  (Evar _op (tptr tschar)))
+                                                                (Sifthenelse 
+                                                                  (Ebinop Oeq
+                                                                    (Etempvar _oend (tptr tschar))
+                                                                    (Etempvar _t'162 (tptr tschar))
+                                                                    tint)
+                                                                  (Sset _t'29
+                                                                    (Ecast
+                                                                    (Econst_int (Int.repr 0) tint)
+                                                                    tlong))
+                                                                  (Ssequence
+                                                                    (Sset _t'163
+                                                                    (Evar _op (tptr tschar)))
+                                                                    (Sset _t'29
+                                                                    (Ecast
+                                                                    (Ebinop Osub
+                                                                    (Etempvar _oend (tptr tschar))
+                                                                    (Etempvar _t'163 (tptr tschar))
+                                                                    tlong)
+                                                                    tlong)))))
+                                                              (Ssequence
+                                                                (Sset _t'161
                                                                   (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -41360,57 +41663,68 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _frameContentSize
                                                                     tulong))
-                                                                (Sset _t'29
+                                                                (Sset _t'28
                                                                   (Ecast
                                                                     (Ebinop Oge
                                                                     (Ecast
                                                                     (Ecast
-                                                                    (Ebinop Osub
-                                                                    (Etempvar _oend (tptr tschar))
-                                                                    (Etempvar _t'143 (tptr tschar))
-                                                                    tlong)
+                                                                    (Etempvar _t'29 tlong)
                                                                     tulong)
                                                                     tulong)
-                                                                    (Etempvar _t'144 tulong)
+                                                                    (Etempvar _t'161 tulong)
                                                                     tint)
                                                                     tbool))))
-                                                            (Sset _t'29
+                                                            (Sset _t'28
                                                               (Econst_int (Int.repr 0) tint))))
-                                                        (Sifthenelse (Etempvar _t'29 tint)
+                                                        (Sifthenelse (Etempvar _t'28 tint)
                                                           (Ssequence
-                                                            (Sset _t'142
-                                                              (Efield
-                                                                (Ederef
-                                                                  (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                                                  (Tstruct _ZSTD_DCtx_s noattr))
-                                                                _lhSize
-                                                                tulong))
-                                                            (Sset _t'30
-                                                              (Ecast
-                                                                (Ebinop Oeq
-                                                                  (Etempvar _t'142 tulong)
-                                                                  (Ecast
-                                                                    (Ebinop Osub
+                                                            (Sifthenelse 
+                                                              (Ebinop Oeq
+                                                                (Etempvar _ip (tptr tschar))
+                                                                (Etempvar _istart (tptr tschar))
+                                                                tint)
+                                                              (Sset _t'31
+                                                                (Ecast
+                                                                  (Econst_int (Int.repr 0) tint)
+                                                                  tlong))
+                                                              (Sset _t'31
+                                                                (Ecast
+                                                                  (Ebinop Osub
                                                                     (Etempvar _ip (tptr tschar))
                                                                     (Etempvar _istart (tptr tschar))
                                                                     tlong)
+                                                                  tlong)))
+                                                            (Ssequence
+                                                              (Sset _t'160
+                                                                (Efield
+                                                                  (Ederef
+                                                                    (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                                    (Tstruct _ZSTD_DCtx_s noattr))
+                                                                  _lhSize
+                                                                  tulong))
+                                                              (Sset _t'30
+                                                                (Ecast
+                                                                  (Ebinop Oeq
+                                                                    (Etempvar _t'160 tulong)
+                                                                    (Ecast
+                                                                    (Etempvar _t'31 tlong)
                                                                     tulong)
-                                                                  tint)
-                                                                tbool)))
+                                                                    tint)
+                                                                  tbool))))
                                                           (Sset _t'30
                                                             (Econst_int (Int.repr 0) tint))))
                                                       (Sifthenelse (Etempvar _t'30 tint)
                                                         (Ssequence
                                                           (Ssequence
                                                             (Ssequence
-                                                              (Sset _t'141
+                                                              (Sset _t'159
                                                                 (Efield
                                                                   (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                   _format
                                                                   tint))
-                                                              (Scall (Some _t'23)
+                                                              (Scall (Some _t'22)
                                                                 (Evar _ZSTD_findFrameCompressedSize_advanced 
                                                                 (Tfunction
                                                                   ((tptr tvoid) ::
@@ -41426,10 +41740,10 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Etempvar _istart (tptr tschar))
                                                                     tlong)
                                                                    tulong) ::
-                                                                 (Etempvar _t'141 tint) ::
+                                                                 (Etempvar _t'159 tint) ::
                                                                  nil)))
                                                             (Sset _cSize
-                                                              (Etempvar _t'23 tulong)))
+                                                              (Etempvar _t'22 tulong)))
                                                           (Sifthenelse 
                                                             (Ebinop Ole
                                                               (Etempvar _cSize tulong)
@@ -41442,7 +41756,7 @@ Definition f_ZSTD_decompressStream := {|
                                                             (Ssequence
                                                               (Ssequence
                                                                 (Ssequence
-                                                                  (Scall (Some _t'24)
+                                                                  (Scall (Some _t'23)
                                                                     (Evar _ZSTD_getDDict 
                                                                     (Tfunction
                                                                     ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -41452,10 +41766,10 @@ Definition f_ZSTD_decompressStream := {|
                                                                     ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                                                                     nil))
                                                                   (Ssequence
-                                                                    (Sset _t'139
+                                                                    (Sset _t'157
                                                                     (Evar _op (tptr tschar)))
                                                                     (Ssequence
-                                                                    (Sset _t'140
+                                                                    (Sset _t'158
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -41465,7 +41779,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _frameContentSize
                                                                     tulong))
-                                                                    (Scall (Some _t'25)
+                                                                    (Scall (Some _t'24)
                                                                     (Evar _ZSTD_decompress_usingDDict 
                                                                     (Tfunction
                                                                     ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -41478,19 +41792,19 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong
                                                                     cc_default))
                                                                     ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                                                    (Etempvar _t'139 (tptr tschar)) ::
+                                                                    (Etempvar _t'157 (tptr tschar)) ::
                                                                     (Ecast
-                                                                    (Etempvar _t'140 tulong)
+                                                                    (Etempvar _t'158 tulong)
                                                                     tulong) ::
                                                                     (Etempvar _istart (tptr tschar)) ::
                                                                     (Etempvar _cSize tulong) ::
-                                                                    (Etempvar _t'24 (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+                                                                    (Etempvar _t'23 (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
                                                                     nil)))))
                                                                 (Sset _decompressedSize
-                                                                  (Etempvar _t'25 tulong)))
+                                                                  (Etempvar _t'24 tulong)))
                                                               (Ssequence
                                                                 (Ssequence
-                                                                  (Scall (Some _t'26)
+                                                                  (Scall (Some _t'25)
                                                                     (Evar _ZSTD_isError 
                                                                     (Tfunction
                                                                     (tulong ::
@@ -41499,8 +41813,17 @@ Definition f_ZSTD_decompressStream := {|
                                                                     cc_default))
                                                                     ((Etempvar _decompressedSize tulong) ::
                                                                     nil))
-                                                                  (Sifthenelse (Etempvar _t'26 tuint)
-                                                                    (Sreturn (Some (Etempvar _decompressedSize tulong)))
+                                                                  (Sifthenelse (Etempvar _t'25 tuint)
+                                                                    (Ssequence
+                                                                    (Sassign
+                                                                    (Efield
+                                                                    (Ederef
+                                                                    (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                                    (Tstruct _ZSTD_DCtx_s noattr))
+                                                                    _streamStage
+                                                                    tint)
+                                                                    (Econst_int (Int.repr 1) tint))
+                                                                    (Sreturn (Some (Etempvar _decompressedSize tulong))))
                                                                     Sskip))
                                                                 (Ssequence
                                                                   (Sloop
@@ -41515,29 +41838,29 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'136
+                                                                    (Sset _t'154
                                                                     (Evar _op (tptr tschar)))
-                                                                    (Sifthenelse (Etempvar _t'136 (tptr tschar))
+                                                                    (Sifthenelse (Etempvar _t'154 (tptr tschar))
                                                                     (Ssequence
-                                                                    (Sset _t'138
+                                                                    (Sset _t'156
                                                                     (Evar _op (tptr tschar)))
-                                                                    (Sset _t'27
+                                                                    (Sset _t'26
                                                                     (Ecast
                                                                     (Ebinop Oadd
-                                                                    (Etempvar _t'138 (tptr tschar))
+                                                                    (Etempvar _t'156 (tptr tschar))
                                                                     (Etempvar _decompressedSize tulong)
                                                                     (tptr tschar))
                                                                     (tptr tschar))))
                                                                     (Ssequence
-                                                                    (Sset _t'137
+                                                                    (Sset _t'155
                                                                     (Evar _op (tptr tschar)))
-                                                                    (Sset _t'27
+                                                                    (Sset _t'26
                                                                     (Ecast
-                                                                    (Etempvar _t'137 (tptr tschar))
+                                                                    (Etempvar _t'155 (tptr tschar))
                                                                     (tptr tschar))))))
                                                                     (Sassign
                                                                     (Evar _op (tptr tschar))
-                                                                    (Etempvar _t'27 (tptr tschar))))
+                                                                    (Etempvar _t'26 (tptr tschar))))
                                                                     (Ssequence
                                                                     (Sassign
                                                                     (Efield
@@ -41567,7 +41890,7 @@ Definition f_ZSTD_decompressStream := {|
                                                         (Ssequence
                                                           (Ssequence
                                                             (Ssequence
-                                                              (Sset _t'134
+                                                              (Sset _t'152
                                                                 (Efield
                                                                   (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41576,11 +41899,11 @@ Definition f_ZSTD_decompressStream := {|
                                                                   tint))
                                                               (Sifthenelse 
                                                                 (Ebinop Oeq
-                                                                  (Etempvar _t'134 tint)
+                                                                  (Etempvar _t'152 tint)
                                                                   (Econst_int (Int.repr 1) tint)
                                                                   tint)
                                                                 (Ssequence
-                                                                  (Sset _t'135
+                                                                  (Sset _t'153
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -41590,45 +41913,18 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _frameType
                                                                     tint))
-                                                                  (Sset _t'31
+                                                                  (Sset _t'32
                                                                     (Ecast
                                                                     (Ebinop One
-                                                                    (Etempvar _t'135 tint)
+                                                                    (Etempvar _t'153 tint)
                                                                     (Econst_int (Int.repr 1) tint)
                                                                     tint)
                                                                     tbool)))
-                                                                (Sset _t'31
-                                                                  (Econst_int (Int.repr 0) tint))))
-                                                            (Sifthenelse (Etempvar _t'31 tint)
-                                                              (Ssequence
-                                                                (Sset _t'133
-                                                                  (Efield
-                                                                    (Efield
-                                                                    (Ederef
-                                                                    (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                                                    (Tstruct _ZSTD_DCtx_s noattr))
-                                                                    _fParams
-                                                                    (Tstruct ___gp_ZSTD_FrameHeader noattr))
-                                                                    _frameContentSize
-                                                                    tulong))
                                                                 (Sset _t'32
-                                                                  (Ecast
-                                                                    (Ebinop One
-                                                                    (Etempvar _t'133 tulong)
-                                                                    (Ebinop Osub
-                                                                    (Econst_long (Int64.repr 0) tulong)
-                                                                    (Econst_int (Int.repr 1) tint)
-                                                                    tulong)
-                                                                    tint)
-                                                                    tbool)))
-                                                              (Sset _t'32
-                                                                (Econst_int (Int.repr 0) tint))))
-                                                          (Sifthenelse (Etempvar _t'32 tint)
-                                                            (Ssequence
-                                                              (Sset _t'131
-                                                                (Evar _op (tptr tschar)))
+                                                                  (Econst_int (Int.repr 0) tint))))
+                                                            (Sifthenelse (Etempvar _t'32 tint)
                                                               (Ssequence
-                                                                (Sset _t'132
+                                                                (Sset _t'151
                                                                   (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -41640,21 +41936,65 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                 (Sset _t'33
                                                                   (Ecast
-                                                                    (Ebinop Olt
+                                                                    (Ebinop One
+                                                                    (Etempvar _t'151 tulong)
+                                                                    (Ebinop Osub
+                                                                    (Econst_long (Int64.repr 0) tulong)
+                                                                    (Econst_int (Int.repr 1) tint)
+                                                                    tulong)
+                                                                    tint)
+                                                                    tbool)))
+                                                              (Sset _t'33
+                                                                (Econst_int (Int.repr 0) tint))))
+                                                          (Sifthenelse (Etempvar _t'33 tint)
+                                                            (Ssequence
+                                                              (Ssequence
+                                                                (Sset _t'149
+                                                                  (Evar _op (tptr tschar)))
+                                                                (Sifthenelse 
+                                                                  (Ebinop Oeq
+                                                                    (Etempvar _oend (tptr tschar))
+                                                                    (Etempvar _t'149 (tptr tschar))
+                                                                    tint)
+                                                                  (Sset _t'35
                                                                     (Ecast
+                                                                    (Econst_int (Int.repr 0) tint)
+                                                                    tlong))
+                                                                  (Ssequence
+                                                                    (Sset _t'150
+                                                                    (Evar _op (tptr tschar)))
+                                                                    (Sset _t'35
                                                                     (Ecast
                                                                     (Ebinop Osub
                                                                     (Etempvar _oend (tptr tschar))
-                                                                    (Etempvar _t'131 (tptr tschar))
+                                                                    (Etempvar _t'150 (tptr tschar))
                                                                     tlong)
+                                                                    tlong)))))
+                                                              (Ssequence
+                                                                (Sset _t'148
+                                                                  (Efield
+                                                                    (Efield
+                                                                    (Ederef
+                                                                    (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                                    (Tstruct _ZSTD_DCtx_s noattr))
+                                                                    _fParams
+                                                                    (Tstruct ___gp_ZSTD_FrameHeader noattr))
+                                                                    _frameContentSize
+                                                                    tulong))
+                                                                (Sset _t'34
+                                                                  (Ecast
+                                                                    (Ebinop Olt
+                                                                    (Ecast
+                                                                    (Ecast
+                                                                    (Etempvar _t'35 tlong)
                                                                     tulong)
                                                                     tulong)
-                                                                    (Etempvar _t'132 tulong)
+                                                                    (Etempvar _t'148 tulong)
                                                                     tint)
                                                                     tbool))))
-                                                            (Sset _t'33
+                                                            (Sset _t'34
                                                               (Econst_int (Int.repr 0) tint))))
-                                                        (Sifthenelse (Etempvar _t'33 tint)
+                                                        (Sifthenelse (Etempvar _t'34 tint)
                                                           (Sloop
                                                             (Ssequence
                                                               (Sloop
@@ -41697,7 +42037,7 @@ Definition f_ZSTD_decompressStream := {|
                                                             (Ssequence
                                                               (Ssequence
                                                                 (Ssequence
-                                                                  (Scall (Some _t'34)
+                                                                  (Scall (Some _t'36)
                                                                     (Evar _ZSTD_getDDict 
                                                                     (Tfunction
                                                                     ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -41706,7 +42046,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     cc_default))
                                                                     ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                                                                     nil))
-                                                                  (Scall (Some _t'35)
+                                                                  (Scall (Some _t'37)
                                                                     (Evar _ZSTD_decompressBegin_usingDDict 
                                                                     (Tfunction
                                                                     ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -41715,12 +42055,12 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong
                                                                     cc_default))
                                                                     ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                                                    (Etempvar _t'34 (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
+                                                                    (Etempvar _t'36 (tptr (Tstruct _ZSTD_DDict_s noattr))) ::
                                                                     nil)))
                                                                 (Sset _err_code__2
-                                                                  (Etempvar _t'35 tulong)))
+                                                                  (Etempvar _t'37 tulong)))
                                                               (Ssequence
-                                                                (Scall (Some _t'36)
+                                                                (Scall (Some _t'38)
                                                                   (Evar _ERR_isError 
                                                                   (Tfunction
                                                                     (tulong ::
@@ -41729,7 +42069,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     cc_default))
                                                                   ((Etempvar _err_code__2 tulong) ::
                                                                    nil))
-                                                                (Sifthenelse (Etempvar _t'36 tuint)
+                                                                (Sifthenelse (Etempvar _t'38 tuint)
                                                                   (Ssequence
                                                                     (Sloop
                                                                     Sskip
@@ -41762,7 +42102,7 @@ Definition f_ZSTD_decompressStream := {|
                                                           (Ssequence
                                                             (Ssequence
                                                               (Ssequence
-                                                                (Sset _t'130
+                                                                (Sset _t'147
                                                                   (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -41771,11 +42111,11 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tint))
                                                                 (Sifthenelse 
                                                                   (Ebinop Oeq
-                                                                    (Etempvar _t'130 tint)
+                                                                    (Etempvar _t'147 tint)
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     tint)
                                                                   (Ssequence
-                                                                    (Scall (Some _t'41)
+                                                                    (Scall (Some _t'43)
                                                                     (Evar _MEM_readLE32 
                                                                     (Tfunction
                                                                     ((tptr tvoid) ::
@@ -41789,22 +42129,22 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _headerBuffer
                                                                     (tarray tuchar 18)) ::
                                                                     nil))
-                                                                    (Sset _t'40
+                                                                    (Sset _t'42
                                                                     (Ecast
                                                                     (Ebinop Oeq
                                                                     (Ebinop Oand
-                                                                    (Etempvar _t'41 tuint)
+                                                                    (Etempvar _t'43 tuint)
                                                                     (Econst_int (Int.repr (-16)) tuint)
                                                                     tuint)
                                                                     (Econst_int (Int.repr 407710288) tint)
                                                                     tint)
                                                                     tbool)))
-                                                                  (Sset _t'40
+                                                                  (Sset _t'42
                                                                     (Econst_int (Int.repr 0) tint))))
-                                                              (Sifthenelse (Etempvar _t'40 tint)
+                                                              (Sifthenelse (Etempvar _t'42 tint)
                                                                 (Ssequence
                                                                   (Ssequence
-                                                                    (Scall (Some _t'37)
+                                                                    (Scall (Some _t'39)
                                                                     (Evar _MEM_readLE32 
                                                                     (Tfunction
                                                                     ((tptr tvoid) ::
@@ -41828,7 +42168,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _expected
                                                                     tulong)
-                                                                    (Etempvar _t'37 tuint)))
+                                                                    (Etempvar _t'39 tuint)))
                                                                   (Sassign
                                                                     (Efield
                                                                     (Ederef
@@ -41842,14 +42182,14 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'129
+                                                                    (Sset _t'146
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _lhSize
                                                                     tulong))
-                                                                    (Scall (Some _t'38)
+                                                                    (Scall (Some _t'40)
                                                                     (Evar _ZSTD_decodeFrameHeader 
                                                                     (Tfunction
                                                                     ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -41865,12 +42205,12 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _headerBuffer
                                                                     (tarray tuchar 18)) ::
-                                                                    (Etempvar _t'129 tulong) ::
+                                                                    (Etempvar _t'146 tulong) ::
                                                                     nil)))
                                                                     (Sset _err_code__3
-                                                                    (Etempvar _t'38 tulong)))
+                                                                    (Etempvar _t'40 tulong)))
                                                                     (Ssequence
-                                                                    (Scall (Some _t'39)
+                                                                    (Scall (Some _t'41)
                                                                     (Evar _ERR_isError 
                                                                     (Tfunction
                                                                     (tulong ::
@@ -41879,7 +42219,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     cc_default))
                                                                     ((Etempvar _err_code__3 tulong) ::
                                                                     nil))
-                                                                    (Sifthenelse (Etempvar _t'39 tuint)
+                                                                    (Sifthenelse (Etempvar _t'41 tuint)
                                                                     (Ssequence
                                                                     (Sloop
                                                                     Sskip
@@ -41911,7 +42251,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     Sbreak)
                                                                   (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'128
+                                                                    (Sset _t'145
                                                                     (Evar _ZSTD_blockHeaderSize tulong))
                                                                     (Sassign
                                                                     (Efield
@@ -41920,7 +42260,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _expected
                                                                     tulong)
-                                                                    (Etempvar _t'128 tulong)))
+                                                                    (Etempvar _t'145 tulong)))
                                                                     (Sassign
                                                                     (Efield
                                                                     (Ederef
@@ -41936,7 +42276,7 @@ Definition f_ZSTD_decompressStream := {|
                                                               (Ssequence
                                                                 (Ssequence
                                                                   (Ssequence
-                                                                    (Sset _t'126
+                                                                    (Sset _t'143
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -41948,14 +42288,14 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                     (Sifthenelse 
                                                                     (Ebinop Ogt
-                                                                    (Etempvar _t'126 tulong)
+                                                                    (Etempvar _t'143 tulong)
                                                                     (Ebinop Oshl
                                                                     (Econst_int (Int.repr 1) tuint)
                                                                     (Econst_int (Int.repr 10) tint)
                                                                     tuint)
                                                                     tint)
                                                                     (Ssequence
-                                                                    (Sset _t'127
+                                                                    (Sset _t'144
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -41965,11 +42305,11 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _windowSize
                                                                     tulong))
-                                                                    (Sset _t'42
+                                                                    (Sset _t'44
                                                                     (Ecast
-                                                                    (Etempvar _t'127 tulong)
+                                                                    (Etempvar _t'144 tulong)
                                                                     tulong)))
-                                                                    (Sset _t'42
+                                                                    (Sset _t'44
                                                                     (Ecast
                                                                     (Ebinop Oshl
                                                                     (Econst_int (Int.repr 1) tuint)
@@ -41986,11 +42326,11 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _windowSize
                                                                     tulong)
-                                                                    (Etempvar _t'42 tulong)))
+                                                                    (Etempvar _t'44 tulong)))
                                                                 (Ssequence
                                                                   (Sloop
                                                                     (Ssequence
-                                                                    (Sset _t'124
+                                                                    (Sset _t'141
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -42001,7 +42341,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _windowSize
                                                                     tulong))
                                                                     (Ssequence
-                                                                    (Sset _t'125
+                                                                    (Sset _t'142
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42010,8 +42350,8 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                     (Sifthenelse 
                                                                     (Ebinop Ogt
-                                                                    (Etempvar _t'124 tulong)
-                                                                    (Etempvar _t'125 tulong)
+                                                                    (Etempvar _t'141 tulong)
+                                                                    (Etempvar _t'142 tulong)
                                                                     tint)
                                                                     (Ssequence
                                                                     (Sloop
@@ -42049,7 +42389,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     Sbreak)
                                                                   (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'119
+                                                                    (Sset _t'136
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42058,12 +42398,12 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tint))
                                                                     (Sifthenelse 
                                                                     (Ebinop One
-                                                                    (Etempvar _t'119 tint)
+                                                                    (Etempvar _t'136 tint)
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     tint)
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'120
+                                                                    (Sset _t'137
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -42074,7 +42414,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _blockSizeMax
                                                                     tuint))
                                                                     (Ssequence
-                                                                    (Sset _t'121
+                                                                    (Sset _t'138
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42083,13 +42423,13 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tint))
                                                                     (Sifthenelse 
                                                                     (Ebinop Olt
-                                                                    (Etempvar _t'120 tuint)
+                                                                    (Etempvar _t'137 tuint)
                                                                     (Ecast
-                                                                    (Etempvar _t'121 tint)
+                                                                    (Etempvar _t'138 tint)
                                                                     tuint)
                                                                     tint)
                                                                     (Ssequence
-                                                                    (Sset _t'123
+                                                                    (Sset _t'140
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -42099,22 +42439,22 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _blockSizeMax
                                                                     tuint))
-                                                                    (Sset _t'43
+                                                                    (Sset _t'45
                                                                     (Ecast
-                                                                    (Etempvar _t'123 tuint)
+                                                                    (Etempvar _t'140 tuint)
                                                                     tuint)))
                                                                     (Ssequence
-                                                                    (Sset _t'122
+                                                                    (Sset _t'139
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _maxBlockSizeParam
                                                                     tint))
-                                                                    (Sset _t'43
+                                                                    (Sset _t'45
                                                                     (Ecast
                                                                     (Ecast
-                                                                    (Etempvar _t'122 tint)
+                                                                    (Etempvar _t'139 tint)
                                                                     tuint)
                                                                     tuint))))))
                                                                     (Sassign
@@ -42127,12 +42467,12 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _blockSizeMax
                                                                     tuint)
-                                                                    (Etempvar _t'43 tuint)))
+                                                                    (Etempvar _t'45 tuint)))
                                                                     Sskip))
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'117
+                                                                    (Sset _t'134
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -42144,11 +42484,11 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tuint))
                                                                     (Sifthenelse 
                                                                     (Ebinop Ogt
-                                                                    (Etempvar _t'117 tuint)
+                                                                    (Etempvar _t'134 tuint)
                                                                     (Econst_int (Int.repr 4) tint)
                                                                     tint)
                                                                     (Ssequence
-                                                                    (Sset _t'118
+                                                                    (Sset _t'135
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -42158,22 +42498,22 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _blockSizeMax
                                                                     tuint))
-                                                                    (Sset _t'44
+                                                                    (Sset _t'46
                                                                     (Ecast
-                                                                    (Etempvar _t'118 tuint)
+                                                                    (Etempvar _t'135 tuint)
                                                                     tuint)))
-                                                                    (Sset _t'44
+                                                                    (Sset _t'46
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 4) tint)
                                                                     tuint))))
                                                                     (Sset _neededInBuffSize
                                                                     (Ecast
-                                                                    (Etempvar _t'44 tuint)
+                                                                    (Etempvar _t'46 tuint)
                                                                     tulong)))
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'113
+                                                                    (Sset _t'130
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42182,12 +42522,12 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tint))
                                                                     (Sifthenelse 
                                                                     (Ebinop Oeq
-                                                                    (Etempvar _t'113 tint)
+                                                                    (Etempvar _t'130 tint)
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     tint)
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'114
+                                                                    (Sset _t'131
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -42198,7 +42538,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _windowSize
                                                                     tulong))
                                                                     (Ssequence
-                                                                    (Sset _t'115
+                                                                    (Sset _t'132
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -42209,7 +42549,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _frameContentSize
                                                                     tulong))
                                                                     (Ssequence
-                                                                    (Sset _t'116
+                                                                    (Sset _t'133
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -42219,7 +42559,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct ___gp_ZSTD_FrameHeader noattr))
                                                                     _blockSizeMax
                                                                     tuint))
-                                                                    (Scall (Some _t'46)
+                                                                    (Scall (Some _t'48)
                                                                     (Evar _ZSTD_decodingBufferSize_internal 
                                                                     (Tfunction
                                                                     (tulong ::
@@ -42228,20 +42568,20 @@ Definition f_ZSTD_decompressStream := {|
                                                                     nil)
                                                                     tulong
                                                                     cc_default))
-                                                                    ((Etempvar _t'114 tulong) ::
-                                                                    (Etempvar _t'115 tulong) ::
-                                                                    (Etempvar _t'116 tuint) ::
+                                                                    ((Etempvar _t'131 tulong) ::
+                                                                    (Etempvar _t'132 tulong) ::
+                                                                    (Etempvar _t'133 tuint) ::
                                                                     nil)))))
-                                                                    (Sset _t'45
+                                                                    (Sset _t'47
                                                                     (Ecast
-                                                                    (Etempvar _t'46 tulong)
+                                                                    (Etempvar _t'48 tulong)
                                                                     tulong)))
-                                                                    (Sset _t'45
+                                                                    (Sset _t'47
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     tulong))))
                                                                     (Sset _neededOutBuffSize
-                                                                    (Etempvar _t'45 tulong)))
+                                                                    (Etempvar _t'47 tulong)))
                                                                     (Ssequence
                                                                     (Scall None
                                                                     (Evar _ZSTD_DCtx_updateOversizedDuration 
@@ -42259,7 +42599,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'111
+                                                                    (Sset _t'128
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42268,31 +42608,31 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                     (Sifthenelse 
                                                                     (Ebinop Olt
-                                                                    (Etempvar _t'111 tulong)
+                                                                    (Etempvar _t'128 tulong)
                                                                     (Etempvar _neededInBuffSize tulong)
                                                                     tint)
-                                                                    (Sset _t'47
+                                                                    (Sset _t'49
                                                                     (Econst_int (Int.repr 1) tint))
                                                                     (Ssequence
-                                                                    (Sset _t'112
+                                                                    (Sset _t'129
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _outBuffSize
                                                                     tulong))
-                                                                    (Sset _t'47
+                                                                    (Sset _t'49
                                                                     (Ecast
                                                                     (Ebinop Olt
-                                                                    (Etempvar _t'112 tulong)
+                                                                    (Etempvar _t'129 tulong)
                                                                     (Etempvar _neededOutBuffSize tulong)
                                                                     tint)
                                                                     tbool)))))
                                                                     (Sset _tooSmall
-                                                                    (Etempvar _t'47 tint)))
+                                                                    (Etempvar _t'49 tint)))
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Scall (Some _t'48)
+                                                                    (Scall (Some _t'50)
                                                                     (Evar _ZSTD_DCtx_isOversizedTooLong 
                                                                     (Tfunction
                                                                     ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -42301,17 +42641,17 @@ Definition f_ZSTD_decompressStream := {|
                                                                     ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                                                                     nil))
                                                                     (Sset _tooLarge
-                                                                    (Etempvar _t'48 tint)))
+                                                                    (Etempvar _t'50 tint)))
                                                                     (Ssequence
                                                                     (Ssequence
                                                                     (Sifthenelse (Etempvar _tooSmall tint)
-                                                                    (Sset _t'50
+                                                                    (Sset _t'52
                                                                     (Econst_int (Int.repr 1) tint))
-                                                                    (Sset _t'50
+                                                                    (Sset _t'52
                                                                     (Ecast
                                                                     (Etempvar _tooLarge tint)
                                                                     tbool)))
-                                                                    (Sifthenelse (Etempvar _t'50 tint)
+                                                                    (Sifthenelse (Etempvar _t'52 tint)
                                                                     (Ssequence
                                                                     (Sset _bufferSize
                                                                     (Ebinop Oadd
@@ -42328,21 +42668,21 @@ Definition f_ZSTD_decompressStream := {|
                                                                     Sbreak)
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'107
+                                                                    (Sset _t'123
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _staticSize
                                                                     tulong))
-                                                                    (Sifthenelse (Etempvar _t'107 tulong)
+                                                                    (Sifthenelse (Etempvar _t'123 tulong)
                                                                     (Ssequence
                                                                     (Sloop
                                                                     Sskip
                                                                     Sbreak)
                                                                     (Sloop
                                                                     (Ssequence
-                                                                    (Sset _t'110
+                                                                    (Sset _t'127
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42353,7 +42693,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Ebinop Ogt
                                                                     (Etempvar _bufferSize tulong)
                                                                     (Ebinop Osub
-                                                                    (Etempvar _t'110 tulong)
+                                                                    (Etempvar _t'127 tulong)
                                                                     (Esizeof (Tstruct _ZSTD_DCtx_s noattr) tulong)
                                                                     tulong)
                                                                     tint)
@@ -42393,7 +42733,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     Sbreak))
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'109
+                                                                    (Sset _t'126
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42408,7 +42748,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     nil)
                                                                     tvoid
                                                                     cc_default))
-                                                                    ((Etempvar _t'109 (tptr tschar)) ::
+                                                                    ((Etempvar _t'126 (tptr tschar)) ::
                                                                     (Eaddrof
                                                                     (Efield
                                                                     (Ederef
@@ -42438,8 +42778,8 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Econst_int (Int.repr 0) tint))
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Scall (Some _t'49)
-                                                                    (Evar _ZSTD_customCallocP 
+                                                                    (Scall (Some _t'51)
+                                                                    (Evar _ZSTD_customMallocP 
                                                                     (Tfunction
                                                                     (tulong ::
                                                                     (tptr (Tstruct ___gp_ZSTD_customMem noattr)) ::
@@ -42464,11 +42804,12 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _inBuff
                                                                     (tptr tschar))
                                                                     (Ecast
-                                                                    (Etempvar _t'49 (tptr tvoid))
+                                                                    (Etempvar _t'51 (tptr tvoid))
                                                                     (tptr tschar))))
+                                                                    (Ssequence
                                                                     (Sloop
                                                                     (Ssequence
-                                                                    (Sset _t'108
+                                                                    (Sset _t'125
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42477,7 +42818,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (tptr tschar)))
                                                                     (Sifthenelse 
                                                                     (Ebinop Oeq
-                                                                    (Etempvar _t'108 (tptr tschar))
+                                                                    (Etempvar _t'125 (tptr tschar))
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     (tptr tvoid))
@@ -42515,7 +42856,28 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tint)
                                                                     tulong)))))))
                                                                     Sskip))
-                                                                    Sbreak)))))))
+                                                                    Sbreak)
+                                                                    (Ssequence
+                                                                    (Sset _t'124
+                                                                    (Efield
+                                                                    (Ederef
+                                                                    (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                                    (Tstruct _ZSTD_DCtx_s noattr))
+                                                                    _inBuff
+                                                                    (tptr tschar)))
+                                                                    (Scall None
+                                                                    (Evar _memset 
+                                                                    (Tfunction
+                                                                    ((tptr tvoid) ::
+                                                                    tint ::
+                                                                    tulong ::
+                                                                    nil)
+                                                                    (tptr tvoid)
+                                                                    cc_default))
+                                                                    ((Etempvar _t'124 (tptr tschar)) ::
+                                                                    (Econst_int (Int.repr 0) tint) ::
+                                                                    (Etempvar _bufferSize tulong) ::
+                                                                    nil))))))))))
                                                                     (Ssequence
                                                                     (Sassign
                                                                     (Efield
@@ -42527,7 +42889,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Etempvar _neededInBuffSize tulong))
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'105
+                                                                    (Sset _t'121
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42535,7 +42897,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _inBuff
                                                                     (tptr tschar)))
                                                                     (Ssequence
-                                                                    (Sset _t'106
+                                                                    (Sset _t'122
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42550,8 +42912,8 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _outBuff
                                                                     (tptr tschar))
                                                                     (Ebinop Oadd
-                                                                    (Etempvar _t'105 (tptr tschar))
-                                                                    (Etempvar _t'106 tulong)
+                                                                    (Etempvar _t'121 (tptr tschar))
+                                                                    (Etempvar _t'122 tulong)
                                                                     (tptr tschar)))))
                                                                     (Sassign
                                                                     (Efield
@@ -42575,20 +42937,33 @@ Definition f_ZSTD_decompressStream := {|
                                             (Sloop Sskip Sbreak)
                                             (Ssequence
                                               (Ssequence
-                                                (Scall (Some _t'51)
-                                                  (Evar _ZSTD_nextSrcSizeToDecompressWithInputSize 
-                                                  (Tfunction
-                                                    ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                                     tulong :: nil) tulong
-                                                    cc_default))
-                                                  ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                                   (Ecast
-                                                     (Ebinop Osub
-                                                       (Etempvar _iend (tptr tschar))
-                                                       (Etempvar _ip (tptr tschar))
-                                                       tlong) tulong) :: nil))
+                                                (Ssequence
+                                                  (Sifthenelse (Ebinop Oeq
+                                                                 (Etempvar _iend (tptr tschar))
+                                                                 (Etempvar _ip (tptr tschar))
+                                                                 tint)
+                                                    (Sset _t'53
+                                                      (Ecast
+                                                        (Econst_int (Int.repr 0) tint)
+                                                        tlong))
+                                                    (Sset _t'53
+                                                      (Ecast
+                                                        (Ebinop Osub
+                                                          (Etempvar _iend (tptr tschar))
+                                                          (Etempvar _ip (tptr tschar))
+                                                          tlong) tlong)))
+                                                  (Scall (Some _t'54)
+                                                    (Evar _ZSTD_nextSrcSizeToDecompressWithInputSize 
+                                                    (Tfunction
+                                                      ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                                       tulong :: nil) tulong
+                                                      cc_default))
+                                                    ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+                                                     (Ecast
+                                                       (Etempvar _t'53 tlong)
+                                                       tulong) :: nil)))
                                                 (Sset _neededInSize
-                                                  (Etempvar _t'51 tulong)))
+                                                  (Etempvar _t'54 tulong)))
                                               (Ssequence
                                                 (Sloop Sskip Sbreak)
                                                 (Ssequence
@@ -42610,55 +42985,68 @@ Definition f_ZSTD_decompressStream := {|
                                                         Sbreak))
                                                     Sskip)
                                                   (Ssequence
-                                                    (Sifthenelse (Ebinop Oge
-                                                                   (Ecast
-                                                                    (Ebinop Osub
+                                                    (Ssequence
+                                                      (Sifthenelse (Ebinop Oeq
                                                                     (Etempvar _iend (tptr tschar))
                                                                     (Etempvar _ip (tptr tschar))
-                                                                    tlong)
+                                                                    tint)
+                                                        (Sset _t'57
+                                                          (Ecast
+                                                            (Econst_int (Int.repr 0) tint)
+                                                            tlong))
+                                                        (Sset _t'57
+                                                          (Ecast
+                                                            (Ebinop Osub
+                                                              (Etempvar _iend (tptr tschar))
+                                                              (Etempvar _ip (tptr tschar))
+                                                              tlong) tlong)))
+                                                      (Sifthenelse (Ebinop Oge
+                                                                    (Ecast
+                                                                    (Etempvar _t'57 tlong)
                                                                     tulong)
-                                                                   (Etempvar _neededInSize tulong)
-                                                                   tint)
-                                                      (Ssequence
-                                                        (Sloop
-                                                          (Ssequence
+                                                                    (Etempvar _neededInSize tulong)
+                                                                    tint)
+                                                        (Ssequence
+                                                          (Sloop
                                                             (Ssequence
-                                                              (Scall (Some _t'52)
-                                                                (Evar _ZSTD_decompressContinueStream 
-                                                                (Tfunction
-                                                                  ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
-                                                                   (tptr (tptr tschar)) ::
-                                                                   (tptr tschar) ::
-                                                                   (tptr tvoid) ::
-                                                                   tulong ::
-                                                                   nil)
-                                                                  tulong
-                                                                  cc_default))
-                                                                ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
-                                                                 (Eaddrof
-                                                                   (Evar _op (tptr tschar))
-                                                                   (tptr (tptr tschar))) ::
-                                                                 (Etempvar _oend (tptr tschar)) ::
-                                                                 (Etempvar _ip (tptr tschar)) ::
-                                                                 (Etempvar _neededInSize tulong) ::
-                                                                 nil))
-                                                              (Sset _err_code__4
-                                                                (Etempvar _t'52 tulong)))
-                                                            (Ssequence
-                                                              (Scall (Some _t'53)
-                                                                (Evar _ERR_isError 
-                                                                (Tfunction
-                                                                  (tulong ::
-                                                                   nil) tuint
-                                                                  cc_default))
-                                                                ((Etempvar _err_code__4 tulong) ::
-                                                                 nil))
-                                                              (Sifthenelse (Etempvar _t'53 tuint)
-                                                                (Ssequence
-                                                                  (Sloop
+                                                              (Ssequence
+                                                                (Scall (Some _t'55)
+                                                                  (Evar _ZSTD_decompressContinueStream 
+                                                                  (Tfunction
+                                                                    ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
+                                                                    (tptr (tptr tschar)) ::
+                                                                    (tptr tschar) ::
+                                                                    (tptr tvoid) ::
+                                                                    tulong ::
+                                                                    nil)
+                                                                    tulong
+                                                                    cc_default))
+                                                                  ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
+                                                                   (Eaddrof
+                                                                    (Evar _op (tptr tschar))
+                                                                    (tptr (tptr tschar))) ::
+                                                                   (Etempvar _oend (tptr tschar)) ::
+                                                                   (Etempvar _ip (tptr tschar)) ::
+                                                                   (Etempvar _neededInSize tulong) ::
+                                                                   nil))
+                                                                (Sset _err_code__4
+                                                                  (Etempvar _t'55 tulong)))
+                                                              (Ssequence
+                                                                (Scall (Some _t'56)
+                                                                  (Evar _ERR_isError 
+                                                                  (Tfunction
+                                                                    (tulong ::
+                                                                    nil)
+                                                                    tuint
+                                                                    cc_default))
+                                                                  ((Etempvar _err_code__4 tulong) ::
+                                                                   nil))
+                                                                (Sifthenelse (Etempvar _t'56 tuint)
+                                                                  (Ssequence
+                                                                    (Sloop
                                                                     Sskip
                                                                     Sbreak)
-                                                                  (Ssequence
+                                                                    (Ssequence
                                                                     (Sloop
                                                                     (Sifthenelse (Econst_int (Int.repr 0) tint)
                                                                     (Scall None
@@ -42681,16 +43069,16 @@ Definition f_ZSTD_decompressStream := {|
                                                                     Sskip
                                                                     Sbreak)
                                                                     (Sreturn (Some (Etempvar _err_code__4 tulong)))))))
-                                                                Sskip)))
-                                                          Sbreak)
-                                                        (Ssequence
-                                                          (Sset _ip
-                                                            (Ebinop Oadd
-                                                              (Etempvar _ip (tptr tschar))
-                                                              (Etempvar _neededInSize tulong)
-                                                              (tptr tschar)))
-                                                          Sbreak))
-                                                      Sskip)
+                                                                  Sskip)))
+                                                            Sbreak)
+                                                          (Ssequence
+                                                            (Sset _ip
+                                                              (Ebinop Oadd
+                                                                (Etempvar _ip (tptr tschar))
+                                                                (Etempvar _neededInSize tulong)
+                                                                (tptr tschar)))
+                                                            Sbreak))
+                                                        Sskip))
                                                     (Ssequence
                                                       (Sifthenelse (Ebinop Oeq
                                                                     (Etempvar _ip (tptr tschar))
@@ -42711,7 +43099,7 @@ Definition f_ZSTD_decompressStream := {|
                                           (LScons (Some 3)
                                             (Ssequence
                                               (Ssequence
-                                                (Scall (Some _t'54)
+                                                (Scall (Some _t'58)
                                                   (Evar _ZSTD_nextSrcSizeToDecompress 
                                                   (Tfunction
                                                     ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -42719,10 +43107,10 @@ Definition f_ZSTD_decompressStream := {|
                                                   ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                                                    nil))
                                                 (Sset _neededInSize__1
-                                                  (Etempvar _t'54 tulong)))
+                                                  (Etempvar _t'58 tulong)))
                                               (Ssequence
                                                 (Ssequence
-                                                  (Sset _t'104
+                                                  (Sset _t'120
                                                     (Efield
                                                       (Ederef
                                                         (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42731,11 +43119,11 @@ Definition f_ZSTD_decompressStream := {|
                                                   (Sset _toLoad__1
                                                     (Ebinop Osub
                                                       (Etempvar _neededInSize__1 tulong)
-                                                      (Etempvar _t'104 tulong)
+                                                      (Etempvar _t'120 tulong)
                                                       tulong)))
                                                 (Ssequence
                                                   (Ssequence
-                                                    (Scall (Some _t'55)
+                                                    (Scall (Some _t'59)
                                                       (Evar _ZSTD_isSkipFrame 
                                                       (Tfunction
                                                         ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -42744,38 +43132,66 @@ Definition f_ZSTD_decompressStream := {|
                                                       ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                                                        nil))
                                                     (Sset _isSkipFrame
-                                                      (Etempvar _t'55 tint)))
+                                                      (Etempvar _t'59 tint)))
                                                   (Ssequence
                                                     (Sifthenelse (Etempvar _isSkipFrame tint)
                                                       (Ssequence
-                                                        (Sifthenelse 
-                                                          (Ebinop Olt
-                                                            (Etempvar _toLoad__1 tulong)
-                                                            (Ecast
-                                                              (Ebinop Osub
-                                                                (Etempvar _iend (tptr tschar))
-                                                                (Etempvar _ip (tptr tschar))
-                                                                tlong)
-                                                              tulong) tint)
-                                                          (Sset _t'56
-                                                            (Ecast
-                                                              (Etempvar _toLoad__1 tulong)
-                                                              tulong))
-                                                          (Sset _t'56
-                                                            (Ecast
+                                                        (Ssequence
+                                                          (Sifthenelse 
+                                                            (Ebinop Oeq
+                                                              (Etempvar _iend (tptr tschar))
+                                                              (Etempvar _ip (tptr tschar))
+                                                              tint)
+                                                            (Sset _t'60
+                                                              (Ecast
+                                                                (Econst_int (Int.repr 0) tint)
+                                                                tlong))
+                                                            (Sset _t'60
                                                               (Ecast
                                                                 (Ebinop Osub
                                                                   (Etempvar _iend (tptr tschar))
                                                                   (Etempvar _ip (tptr tschar))
                                                                   tlong)
-                                                                tulong)
-                                                              tulong)))
+                                                                tlong)))
+                                                          (Sifthenelse 
+                                                            (Ebinop Olt
+                                                              (Etempvar _toLoad__1 tulong)
+                                                              (Ecast
+                                                                (Etempvar _t'60 tlong)
+                                                                tulong) tint)
+                                                            (Sset _t'61
+                                                              (Ecast
+                                                                (Etempvar _toLoad__1 tulong)
+                                                                tulong))
+                                                            (Ssequence
+                                                              (Sifthenelse 
+                                                                (Ebinop Oeq
+                                                                  (Etempvar _iend (tptr tschar))
+                                                                  (Etempvar _ip (tptr tschar))
+                                                                  tint)
+                                                                (Sset _t'62
+                                                                  (Ecast
+                                                                    (Econst_int (Int.repr 0) tint)
+                                                                    tlong))
+                                                                (Sset _t'62
+                                                                  (Ecast
+                                                                    (Ebinop Osub
+                                                                    (Etempvar _iend (tptr tschar))
+                                                                    (Etempvar _ip (tptr tschar))
+                                                                    tlong)
+                                                                    tlong)))
+                                                              (Sset _t'61
+                                                                (Ecast
+                                                                  (Ecast
+                                                                    (Etempvar _t'62 tlong)
+                                                                    tulong)
+                                                                  tulong)))))
                                                         (Sset _loadedSize
-                                                          (Etempvar _t'56 tulong)))
+                                                          (Etempvar _t'61 tulong)))
                                                       (Ssequence
                                                         (Sloop
                                                           (Ssequence
-                                                            (Sset _t'102
+                                                            (Sset _t'118
                                                               (Efield
                                                                 (Ederef
                                                                   (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42783,7 +43199,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                 _inBuffSize
                                                                 tulong))
                                                             (Ssequence
-                                                              (Sset _t'103
+                                                              (Sset _t'119
                                                                 (Efield
                                                                   (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42794,8 +43210,8 @@ Definition f_ZSTD_decompressStream := {|
                                                                 (Ebinop Ogt
                                                                   (Etempvar _toLoad__1 tulong)
                                                                   (Ebinop Osub
-                                                                    (Etempvar _t'102 tulong)
-                                                                    (Etempvar _t'103 tulong)
+                                                                    (Etempvar _t'118 tulong)
+                                                                    (Etempvar _t'119 tulong)
                                                                     tulong)
                                                                   tint)
                                                                 (Ssequence
@@ -42834,46 +43250,60 @@ Definition f_ZSTD_decompressStream := {|
                                                           Sbreak)
                                                         (Ssequence
                                                           (Ssequence
-                                                            (Sset _t'100
-                                                              (Efield
-                                                                (Ederef
-                                                                  (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                                                                  (Tstruct _ZSTD_DCtx_s noattr))
-                                                                _inBuff
-                                                                (tptr tschar)))
+                                                            (Sifthenelse 
+                                                              (Ebinop Oeq
+                                                                (Etempvar _iend (tptr tschar))
+                                                                (Etempvar _ip (tptr tschar))
+                                                                tint)
+                                                              (Sset _t'63
+                                                                (Ecast
+                                                                  (Econst_int (Int.repr 0) tint)
+                                                                  tlong))
+                                                              (Sset _t'63
+                                                                (Ecast
+                                                                  (Ebinop Osub
+                                                                    (Etempvar _iend (tptr tschar))
+                                                                    (Etempvar _ip (tptr tschar))
+                                                                    tlong)
+                                                                  tlong)))
                                                             (Ssequence
-                                                              (Sset _t'101
+                                                              (Sset _t'116
                                                                 (Efield
                                                                   (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
-                                                                  _inPos
-                                                                  tulong))
-                                                              (Scall (Some _t'57)
-                                                                (Evar _ZSTD_limitCopy 
-                                                                (Tfunction
-                                                                  ((tptr tvoid) ::
-                                                                   tulong ::
-                                                                   (tptr tvoid) ::
-                                                                   tulong ::
-                                                                   nil)
-                                                                  tulong
-                                                                  cc_default))
-                                                                ((Ebinop Oadd
-                                                                   (Etempvar _t'100 (tptr tschar))
-                                                                   (Etempvar _t'101 tulong)
-                                                                   (tptr tschar)) ::
-                                                                 (Etempvar _toLoad__1 tulong) ::
-                                                                 (Etempvar _ip (tptr tschar)) ::
-                                                                 (Ecast
-                                                                   (Ebinop Osub
-                                                                    (Etempvar _iend (tptr tschar))
-                                                                    (Etempvar _ip (tptr tschar))
-                                                                    tlong)
-                                                                   tulong) ::
-                                                                 nil))))
+                                                                  _inBuff
+                                                                  (tptr tschar)))
+                                                              (Ssequence
+                                                                (Sset _t'117
+                                                                  (Efield
+                                                                    (Ederef
+                                                                    (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                                                                    (Tstruct _ZSTD_DCtx_s noattr))
+                                                                    _inPos
+                                                                    tulong))
+                                                                (Scall (Some _t'64)
+                                                                  (Evar _ZSTD_limitCopy 
+                                                                  (Tfunction
+                                                                    ((tptr tvoid) ::
+                                                                    tulong ::
+                                                                    (tptr tvoid) ::
+                                                                    tulong ::
+                                                                    nil)
+                                                                    tulong
+                                                                    cc_default))
+                                                                  ((Ebinop Oadd
+                                                                    (Etempvar _t'116 (tptr tschar))
+                                                                    (Etempvar _t'117 tulong)
+                                                                    (tptr tschar)) ::
+                                                                   (Etempvar _toLoad__1 tulong) ::
+                                                                   (Etempvar _ip (tptr tschar)) ::
+                                                                   (Ecast
+                                                                    (Etempvar _t'63 tlong)
+                                                                    tulong) ::
+                                                                   nil)))))
                                                           (Sset _loadedSize
-                                                            (Etempvar _t'57 tulong)))))
+                                                            (Etempvar _t'64 tulong)))))
                                                     (Ssequence
                                                       (Sifthenelse (Ebinop One
                                                                     (Etempvar _loadedSize tulong)
@@ -42886,7 +43316,7 @@ Definition f_ZSTD_decompressStream := {|
                                                               (Etempvar _loadedSize tulong)
                                                               (tptr tschar)))
                                                           (Ssequence
-                                                            (Sset _t'99
+                                                            (Sset _t'115
                                                               (Efield
                                                                 (Ederef
                                                                   (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -42901,7 +43331,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                 _inPos
                                                                 tulong)
                                                               (Ebinop Oadd
-                                                                (Etempvar _t'99 tulong)
+                                                                (Etempvar _t'115 tulong)
                                                                 (Etempvar _loadedSize tulong)
                                                                 tulong))))
                                                         Sskip)
@@ -42929,14 +43359,14 @@ Definition f_ZSTD_decompressStream := {|
                                                               (Ssequence
                                                                 (Ssequence
                                                                   (Ssequence
-                                                                    (Sset _t'98
+                                                                    (Sset _t'114
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _inBuff
                                                                     (tptr tschar)))
-                                                                    (Scall (Some _t'58)
+                                                                    (Scall (Some _t'65)
                                                                     (Evar _ZSTD_decompressContinueStream 
                                                                     (Tfunction
                                                                     ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -42952,13 +43382,13 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Evar _op (tptr tschar))
                                                                     (tptr (tptr tschar))) ::
                                                                     (Etempvar _oend (tptr tschar)) ::
-                                                                    (Etempvar _t'98 (tptr tschar)) ::
+                                                                    (Etempvar _t'114 (tptr tschar)) ::
                                                                     (Etempvar _neededInSize__1 tulong) ::
                                                                     nil)))
                                                                   (Sset _err_code__5
-                                                                    (Etempvar _t'58 tulong)))
+                                                                    (Etempvar _t'65 tulong)))
                                                                 (Ssequence
-                                                                  (Scall (Some _t'59)
+                                                                  (Scall (Some _t'66)
                                                                     (Evar _ERR_isError 
                                                                     (Tfunction
                                                                     (tulong ::
@@ -42967,7 +43397,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     cc_default))
                                                                     ((Etempvar _err_code__5 tulong) ::
                                                                     nil))
-                                                                  (Sifthenelse (Etempvar _t'59 tuint)
+                                                                  (Sifthenelse (Etempvar _t'66 tuint)
                                                                     (Ssequence
                                                                     (Sloop
                                                                     Sskip
@@ -43001,14 +43431,14 @@ Definition f_ZSTD_decompressStream := {|
                                             (LScons (Some 4)
                                               (Ssequence
                                                 (Ssequence
-                                                  (Sset _t'96
+                                                  (Sset _t'112
                                                     (Efield
                                                       (Ederef
                                                         (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                         (Tstruct _ZSTD_DCtx_s noattr))
                                                       _outEnd tulong))
                                                   (Ssequence
-                                                    (Sset _t'97
+                                                    (Sset _t'113
                                                       (Efield
                                                         (Ederef
                                                           (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -43016,19 +43446,39 @@ Definition f_ZSTD_decompressStream := {|
                                                         _outStart tulong))
                                                     (Sset _toFlushSize
                                                       (Ebinop Osub
-                                                        (Etempvar _t'96 tulong)
-                                                        (Etempvar _t'97 tulong)
+                                                        (Etempvar _t'112 tulong)
+                                                        (Etempvar _t'113 tulong)
                                                         tulong))))
                                                 (Ssequence
                                                   (Ssequence
                                                     (Ssequence
-                                                      (Sset _t'92
-                                                        (Evar _op (tptr tschar)))
                                                       (Ssequence
-                                                        (Sset _t'93
+                                                        (Sset _t'110
+                                                          (Evar _op (tptr tschar)))
+                                                        (Sifthenelse 
+                                                          (Ebinop Oeq
+                                                            (Etempvar _oend (tptr tschar))
+                                                            (Etempvar _t'110 (tptr tschar))
+                                                            tint)
+                                                          (Sset _t'67
+                                                            (Ecast
+                                                              (Econst_int (Int.repr 0) tint)
+                                                              tlong))
+                                                          (Ssequence
+                                                            (Sset _t'111
+                                                              (Evar _op (tptr tschar)))
+                                                            (Sset _t'67
+                                                              (Ecast
+                                                                (Ebinop Osub
+                                                                  (Etempvar _oend (tptr tschar))
+                                                                  (Etempvar _t'111 (tptr tschar))
+                                                                  tlong)
+                                                                tlong)))))
+                                                      (Ssequence
+                                                        (Sset _t'107
                                                           (Evar _op (tptr tschar)))
                                                         (Ssequence
-                                                          (Sset _t'94
+                                                          (Sset _t'108
                                                             (Efield
                                                               (Ederef
                                                                 (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -43036,14 +43486,14 @@ Definition f_ZSTD_decompressStream := {|
                                                               _outBuff
                                                               (tptr tschar)))
                                                           (Ssequence
-                                                            (Sset _t'95
+                                                            (Sset _t'109
                                                               (Efield
                                                                 (Ederef
                                                                   (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                   (Tstruct _ZSTD_DCtx_s noattr))
                                                                 _outStart
                                                                 tulong))
-                                                            (Scall (Some _t'60)
+                                                            (Scall (Some _t'68)
                                                               (Evar _ZSTD_limitCopy 
                                                               (Tfunction
                                                                 ((tptr tvoid) ::
@@ -43052,50 +43502,47 @@ Definition f_ZSTD_decompressStream := {|
                                                                  tulong ::
                                                                  nil) tulong
                                                                 cc_default))
-                                                              ((Etempvar _t'92 (tptr tschar)) ::
+                                                              ((Etempvar _t'107 (tptr tschar)) ::
                                                                (Ecast
-                                                                 (Ebinop Osub
-                                                                   (Etempvar _oend (tptr tschar))
-                                                                   (Etempvar _t'93 (tptr tschar))
-                                                                   tlong)
+                                                                 (Etempvar _t'67 tlong)
                                                                  tulong) ::
                                                                (Ebinop Oadd
-                                                                 (Etempvar _t'94 (tptr tschar))
-                                                                 (Etempvar _t'95 tulong)
+                                                                 (Etempvar _t'108 (tptr tschar))
+                                                                 (Etempvar _t'109 tulong)
                                                                  (tptr tschar)) ::
                                                                (Etempvar _toFlushSize tulong) ::
                                                                nil))))))
                                                     (Sset _flushedSize
-                                                      (Etempvar _t'60 tulong)))
+                                                      (Etempvar _t'68 tulong)))
                                                   (Ssequence
                                                     (Ssequence
                                                       (Ssequence
-                                                        (Sset _t'89
+                                                        (Sset _t'104
                                                           (Evar _op (tptr tschar)))
-                                                        (Sifthenelse (Etempvar _t'89 (tptr tschar))
+                                                        (Sifthenelse (Etempvar _t'104 (tptr tschar))
                                                           (Ssequence
-                                                            (Sset _t'91
+                                                            (Sset _t'106
                                                               (Evar _op (tptr tschar)))
-                                                            (Sset _t'61
+                                                            (Sset _t'69
                                                               (Ecast
                                                                 (Ebinop Oadd
-                                                                  (Etempvar _t'91 (tptr tschar))
+                                                                  (Etempvar _t'106 (tptr tschar))
                                                                   (Etempvar _flushedSize tulong)
                                                                   (tptr tschar))
                                                                 (tptr tschar))))
                                                           (Ssequence
-                                                            (Sset _t'90
+                                                            (Sset _t'105
                                                               (Evar _op (tptr tschar)))
-                                                            (Sset _t'61
+                                                            (Sset _t'69
                                                               (Ecast
-                                                                (Etempvar _t'90 (tptr tschar))
+                                                                (Etempvar _t'105 (tptr tschar))
                                                                 (tptr tschar))))))
                                                       (Sassign
                                                         (Evar _op (tptr tschar))
-                                                        (Etempvar _t'61 (tptr tschar))))
+                                                        (Etempvar _t'69 (tptr tschar))))
                                                     (Ssequence
                                                       (Ssequence
-                                                        (Sset _t'88
+                                                        (Sset _t'103
                                                           (Efield
                                                             (Ederef
                                                               (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -43108,7 +43555,7 @@ Definition f_ZSTD_decompressStream := {|
                                                               (Tstruct _ZSTD_DCtx_s noattr))
                                                             _outStart tulong)
                                                           (Ebinop Oadd
-                                                            (Etempvar _t'88 tulong)
+                                                            (Etempvar _t'103 tulong)
                                                             (Etempvar _flushedSize tulong)
                                                             tulong)))
                                                       (Ssequence
@@ -43129,7 +43576,7 @@ Definition f_ZSTD_decompressStream := {|
                                                             (Ssequence
                                                               (Ssequence
                                                                 (Ssequence
-                                                                  (Sset _t'83
+                                                                  (Sset _t'98
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -43137,7 +43584,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _outBuffSize
                                                                     tulong))
                                                                   (Ssequence
-                                                                    (Sset _t'84
+                                                                    (Sset _t'99
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -43149,11 +43596,11 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                     (Sifthenelse 
                                                                     (Ebinop Olt
-                                                                    (Etempvar _t'83 tulong)
-                                                                    (Etempvar _t'84 tulong)
+                                                                    (Etempvar _t'98 tulong)
+                                                                    (Etempvar _t'99 tulong)
                                                                     tint)
                                                                     (Ssequence
-                                                                    (Sset _t'85
+                                                                    (Sset _t'100
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -43161,7 +43608,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _outStart
                                                                     tulong))
                                                                     (Ssequence
-                                                                    (Sset _t'86
+                                                                    (Sset _t'101
                                                                     (Efield
                                                                     (Efield
                                                                     (Ederef
@@ -43172,33 +43619,33 @@ Definition f_ZSTD_decompressStream := {|
                                                                     _blockSizeMax
                                                                     tuint))
                                                                     (Ssequence
-                                                                    (Sset _t'87
+                                                                    (Sset _t'102
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _outBuffSize
                                                                     tulong))
-                                                                    (Sset _t'63
+                                                                    (Sset _t'71
                                                                     (Ecast
                                                                     (Ebinop Ogt
                                                                     (Ebinop Oadd
-                                                                    (Etempvar _t'85 tulong)
-                                                                    (Etempvar _t'86 tuint)
+                                                                    (Etempvar _t'100 tulong)
+                                                                    (Etempvar _t'101 tuint)
                                                                     tulong)
-                                                                    (Etempvar _t'87 tulong)
+                                                                    (Etempvar _t'102 tulong)
                                                                     tint)
                                                                     tbool)))))
-                                                                    (Sset _t'63
+                                                                    (Sset _t'71
                                                                     (Econst_int (Int.repr 0) tint)))))
-                                                                (Sifthenelse (Etempvar _t'63 tint)
+                                                                (Sifthenelse (Etempvar _t'71 tint)
                                                                   (Ssequence
                                                                     (Sloop
                                                                     Sskip
                                                                     Sbreak)
                                                                     (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'62
+                                                                    (Sset _t'70
                                                                     (Ecast
                                                                     (Econst_int (Int.repr 0) tint)
                                                                     tulong))
@@ -43209,7 +43656,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _outEnd
                                                                     tulong)
-                                                                    (Etempvar _t'62 tulong)))
+                                                                    (Etempvar _t'70 tulong)))
                                                                     (Sassign
                                                                     (Efield
                                                                     (Ederef
@@ -43217,7 +43664,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                                     _outStart
                                                                     tulong)
-                                                                    (Etempvar _t'62 tulong))))
+                                                                    (Etempvar _t'70 tulong))))
                                                                   Sskip))
                                                               Sbreak))
                                                           Sskip)
@@ -43256,30 +43703,88 @@ Definition f_ZSTD_decompressStream := {|
                                                   Sbreak)
                                                 LSnil)))))))))
                               (Ssequence
-                                (Sassign
-                                  (Efield
-                                    (Ederef
-                                      (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
-                                      (Tstruct _ZSTD_inBuffer_s noattr)) _pos
-                                    tulong)
-                                  (Ecast
-                                    (Ebinop Osub (Etempvar _ip (tptr tschar))
-                                      (Etempvar _src (tptr tschar)) tlong)
-                                    tulong))
                                 (Ssequence
                                   (Ssequence
-                                    (Sset _t'81 (Evar _op (tptr tschar)))
+                                    (Sset _t'95
+                                      (Efield
+                                        (Ederef
+                                          (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
+                                          (Tstruct _ZSTD_inBuffer_s noattr))
+                                        _src (tptr tvoid)))
+                                    (Sifthenelse (Ebinop Oeq
+                                                   (Etempvar _ip (tptr tschar))
+                                                   (Ecast
+                                                     (Etempvar _t'95 (tptr tvoid))
+                                                     (tptr tschar)) tint)
+                                      (Sset _t'72
+                                        (Ecast (Econst_int (Int.repr 0) tint)
+                                          tlong))
+                                      (Ssequence
+                                        (Sset _t'96
+                                          (Efield
+                                            (Ederef
+                                              (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
+                                              (Tstruct _ZSTD_inBuffer_s noattr))
+                                            _src (tptr tvoid)))
+                                        (Sset _t'72
+                                          (Ecast
+                                            (Ebinop Osub
+                                              (Etempvar _ip (tptr tschar))
+                                              (Ecast
+                                                (Etempvar _t'96 (tptr tvoid))
+                                                (tptr tschar)) tlong) tlong)))))
+                                  (Sassign
+                                    (Efield
+                                      (Ederef
+                                        (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
+                                        (Tstruct _ZSTD_inBuffer_s noattr))
+                                      _pos tulong)
+                                    (Ecast (Etempvar _t'72 tlong) tulong)))
+                                (Ssequence
+                                  (Ssequence
+                                    (Ssequence
+                                      (Sset _t'91 (Evar _op (tptr tschar)))
+                                      (Ssequence
+                                        (Sset _t'92
+                                          (Efield
+                                            (Ederef
+                                              (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
+                                              (Tstruct _ZSTD_outBuffer_s noattr))
+                                            _dst (tptr tvoid)))
+                                        (Sifthenelse (Ebinop Oeq
+                                                       (Etempvar _t'91 (tptr tschar))
+                                                       (Ecast
+                                                         (Etempvar _t'92 (tptr tvoid))
+                                                         (tptr tschar)) tint)
+                                          (Sset _t'73
+                                            (Ecast
+                                              (Econst_int (Int.repr 0) tint)
+                                              tlong))
+                                          (Ssequence
+                                            (Sset _t'93
+                                              (Evar _op (tptr tschar)))
+                                            (Ssequence
+                                              (Sset _t'94
+                                                (Efield
+                                                  (Ederef
+                                                    (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
+                                                    (Tstruct _ZSTD_outBuffer_s noattr))
+                                                  _dst (tptr tvoid)))
+                                              (Sset _t'73
+                                                (Ecast
+                                                  (Ebinop Osub
+                                                    (Etempvar _t'93 (tptr tschar))
+                                                    (Ecast
+                                                      (Etempvar _t'94 (tptr tvoid))
+                                                      (tptr tschar)) tlong)
+                                                  tlong)))))))
                                     (Sassign
                                       (Efield
                                         (Ederef
                                           (Etempvar _output (tptr (Tstruct _ZSTD_outBuffer_s noattr)))
                                           (Tstruct _ZSTD_outBuffer_s noattr))
                                         _pos tulong)
-                                      (Ecast
-                                        (Ebinop Osub
-                                          (Etempvar _t'81 (tptr tschar))
-                                          (Etempvar _dst (tptr tschar))
-                                          tlong) tulong)))
+                                      (Ecast (Etempvar _t'73 tlong) tulong)))
                                   (Ssequence
                                     (Scall None
                                       (Evar _ZSTD_outBuffer_copy (Tfunction
@@ -43305,20 +43810,20 @@ Definition f_ZSTD_decompressStream := {|
                                                        (Etempvar _istart (tptr tschar))
                                                        tint)
                                           (Ssequence
-                                            (Sset _t'80
+                                            (Sset _t'90
                                               (Evar _op (tptr tschar)))
-                                            (Sset _t'64
+                                            (Sset _t'74
                                               (Ecast
                                                 (Ebinop Oeq
-                                                  (Etempvar _t'80 (tptr tschar))
+                                                  (Etempvar _t'90 (tptr tschar))
                                                   (Etempvar _ostart (tptr tschar))
                                                   tint) tbool)))
-                                          (Sset _t'64
+                                          (Sset _t'74
                                             (Econst_int (Int.repr 0) tint)))
-                                        (Sifthenelse (Etempvar _t'64 tint)
+                                        (Sifthenelse (Etempvar _t'74 tint)
                                           (Ssequence
                                             (Ssequence
-                                              (Sset _t'79
+                                              (Sset _t'89
                                                 (Efield
                                                   (Ederef
                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -43331,27 +43836,27 @@ Definition f_ZSTD_decompressStream := {|
                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                   _noForwardProgress tint)
                                                 (Ebinop Oadd
-                                                  (Etempvar _t'79 tint)
+                                                  (Etempvar _t'89 tint)
                                                   (Econst_int (Int.repr 1) tint)
                                                   tint)))
                                             (Ssequence
-                                              (Sset _t'77
+                                              (Sset _t'87
                                                 (Efield
                                                   (Ederef
                                                     (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                     (Tstruct _ZSTD_DCtx_s noattr))
                                                   _noForwardProgress tint))
                                               (Sifthenelse (Ebinop Oge
-                                                             (Etempvar _t'77 tint)
+                                                             (Etempvar _t'87 tint)
                                                              (Econst_int (Int.repr 16) tint)
                                                              tint)
                                                 (Ssequence
                                                   (Sloop
                                                     (Ssequence
-                                                      (Sset _t'78
+                                                      (Sset _t'88
                                                         (Evar _op (tptr tschar)))
                                                       (Sifthenelse (Ebinop Oeq
-                                                                    (Etempvar _t'78 (tptr tschar))
+                                                                    (Etempvar _t'88 (tptr tschar))
                                                                     (Etempvar _oend (tptr tschar))
                                                                     tint)
                                                         (Ssequence
@@ -43434,7 +43939,7 @@ Definition f_ZSTD_decompressStream := {|
                                             (Econst_int (Int.repr 0) tint))))
                                       (Ssequence
                                         (Ssequence
-                                          (Scall (Some _t'65)
+                                          (Scall (Some _t'75)
                                             (Evar _ZSTD_nextSrcSizeToDecompress 
                                             (Tfunction
                                               ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -43442,43 +43947,43 @@ Definition f_ZSTD_decompressStream := {|
                                             ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                                              nil))
                                           (Sset _nextSrcSizeHint
-                                            (Etempvar _t'65 tulong)))
+                                            (Etempvar _t'75 tulong)))
                                         (Ssequence
                                           (Sifthenelse (Eunop Onotbool
                                                          (Etempvar _nextSrcSizeHint tulong)
                                                          tint)
                                             (Ssequence
                                               (Ssequence
-                                                (Sset _t'71
+                                                (Sset _t'81
                                                   (Efield
                                                     (Ederef
                                                       (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                       (Tstruct _ZSTD_DCtx_s noattr))
                                                     _outEnd tulong))
                                                 (Ssequence
-                                                  (Sset _t'72
+                                                  (Sset _t'82
                                                     (Efield
                                                       (Ederef
                                                         (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                         (Tstruct _ZSTD_DCtx_s noattr))
                                                       _outStart tulong))
                                                   (Sifthenelse (Ebinop Oeq
-                                                                 (Etempvar _t'71 tulong)
-                                                                 (Etempvar _t'72 tulong)
+                                                                 (Etempvar _t'81 tulong)
+                                                                 (Etempvar _t'82 tulong)
                                                                  tint)
                                                     (Ssequence
                                                       (Ssequence
-                                                        (Sset _t'73
+                                                        (Sset _t'83
                                                           (Efield
                                                             (Ederef
                                                               (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                               (Tstruct _ZSTD_DCtx_s noattr))
                                                             _hostageByte
                                                             tuint))
-                                                        (Sifthenelse (Etempvar _t'73 tuint)
+                                                        (Sifthenelse (Etempvar _t'83 tuint)
                                                           (Ssequence
                                                             (Ssequence
-                                                              (Sset _t'75
+                                                              (Sset _t'85
                                                                 (Efield
                                                                   (Ederef
                                                                     (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
@@ -43486,7 +43991,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                   _pos
                                                                   tulong))
                                                               (Ssequence
-                                                                (Sset _t'76
+                                                                (Sset _t'86
                                                                   (Efield
                                                                     (Ederef
                                                                     (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
@@ -43495,8 +44000,8 @@ Definition f_ZSTD_decompressStream := {|
                                                                     tulong))
                                                                 (Sifthenelse 
                                                                   (Ebinop Oge
-                                                                    (Etempvar _t'75 tulong)
-                                                                    (Etempvar _t'76 tulong)
+                                                                    (Etempvar _t'85 tulong)
+                                                                    (Etempvar _t'86 tulong)
                                                                     tint)
                                                                   (Ssequence
                                                                     (Sassign
@@ -43510,7 +44015,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                     (Sreturn (Some (Econst_int (Int.repr 1) tint))))
                                                                   Sskip)))
                                                             (Ssequence
-                                                              (Sset _t'74
+                                                              (Sset _t'84
                                                                 (Efield
                                                                   (Ederef
                                                                     (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
@@ -43525,7 +44030,7 @@ Definition f_ZSTD_decompressStream := {|
                                                                   _pos
                                                                   tulong)
                                                                 (Ebinop Oadd
-                                                                  (Etempvar _t'74 tulong)
+                                                                  (Etempvar _t'84 tulong)
                                                                   (Econst_int (Int.repr 1) tint)
                                                                   tulong))))
                                                           Sskip))
@@ -43533,18 +44038,18 @@ Definition f_ZSTD_decompressStream := {|
                                                     Sskip)))
                                               (Ssequence
                                                 (Ssequence
-                                                  (Sset _t'69
+                                                  (Sset _t'79
                                                     (Efield
                                                       (Ederef
                                                         (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                                                         (Tstruct _ZSTD_DCtx_s noattr))
                                                       _hostageByte tuint))
                                                   (Sifthenelse (Eunop Onotbool
-                                                                 (Etempvar _t'69 tuint)
+                                                                 (Etempvar _t'79 tuint)
                                                                  tint)
                                                     (Ssequence
                                                       (Ssequence
-                                                        (Sset _t'70
+                                                        (Sset _t'80
                                                           (Efield
                                                             (Ederef
                                                               (Etempvar _input (tptr (Tstruct _ZSTD_inBuffer_s noattr)))
@@ -43557,7 +44062,7 @@ Definition f_ZSTD_decompressStream := {|
                                                               (Tstruct _ZSTD_inBuffer_s noattr))
                                                             _pos tulong)
                                                           (Ebinop Osub
-                                                            (Etempvar _t'70 tulong)
+                                                            (Etempvar _t'80 tulong)
                                                             (Econst_int (Int.repr 1) tint)
                                                             tulong)))
                                                       (Sassign
@@ -43572,7 +44077,7 @@ Definition f_ZSTD_decompressStream := {|
                                             Sskip)
                                           (Ssequence
                                             (Ssequence
-                                              (Scall (Some _t'66)
+                                              (Scall (Some _t'76)
                                                 (Evar _ZSTD_nextInputType 
                                                 (Tfunction
                                                   ((tptr (Tstruct _ZSTD_DCtx_s noattr)) ::
@@ -43580,20 +44085,20 @@ Definition f_ZSTD_decompressStream := {|
                                                 ((Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                                                  nil))
                                               (Ssequence
-                                                (Sset _t'68
+                                                (Sset _t'78
                                                   (Evar _ZSTD_blockHeaderSize tulong))
                                                 (Sset _nextSrcSizeHint
                                                   (Ebinop Oadd
                                                     (Etempvar _nextSrcSizeHint tulong)
                                                     (Ebinop Omul
-                                                      (Etempvar _t'68 tulong)
+                                                      (Etempvar _t'78 tulong)
                                                       (Ebinop Oeq
-                                                        (Etempvar _t'66 tint)
+                                                        (Etempvar _t'76 tint)
                                                         (Econst_int (Int.repr 2) tint)
                                                         tint) tulong) tulong))))
                                             (Ssequence
                                               (Ssequence
-                                                (Sset _t'67
+                                                (Sset _t'77
                                                   (Efield
                                                     (Ederef
                                                       (Etempvar _zds (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -43602,7 +44107,7 @@ Definition f_ZSTD_decompressStream := {|
                                                 (Sset _nextSrcSizeHint
                                                   (Ebinop Osub
                                                     (Etempvar _nextSrcSizeHint tulong)
-                                                    (Etempvar _t'67 tulong)
+                                                    (Etempvar _t'77 tulong)
                                                     tulong)))
                                               (Sreturn (Some (Etempvar _nextSrcSizeHint tulong))))))))))))))))))))))))))
 |}.
@@ -43909,11 +44414,6 @@ Definition f_ZSTD_allocateLiteralsBuffer := {|
               (Ebinop Oadd (Etempvar _t'13 (tptr tuchar))
                 (Etempvar _litSize tulong) (tptr tuchar))))
           (Ssequence
-            (Sassign
-              (Efield
-                (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                  (Tstruct _ZSTD_DCtx_s noattr)) _litBufferLocation tint)
-              (Econst_int (Int.repr 1) tint))
             (Ssequence
               (Sset _t'12
                 (Efield
@@ -43927,7 +44427,12 @@ Definition f_ZSTD_allocateLiteralsBuffer := {|
                                 (tptr tvoid) cc_default))
                 ((Etempvar _t'12 (tptr tuchar)) ::
                  (Econst_int (Int.repr 0) tint) ::
-                 (Econst_int (Int.repr 32) tint) :: nil))))))
+                 (Econst_int (Int.repr 32) tint) :: nil)))
+            (Sassign
+              (Efield
+                (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                  (Tstruct _ZSTD_DCtx_s noattr)) _litBufferLocation tint)
+              (Econst_int (Int.repr 1) tint)))))
       (Ssequence
         (Ssequence
           (Sifthenelse (Ebinop Olt
@@ -52038,25 +52543,26 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                (_oneSeqSize, tulong) :: (_leftoverLit, tulong) ::
                (_oneSeqSize__1, tulong) :: (_oneSeqSize__2, tulong) ::
                (_i__1, tuint) :: (_lastLLSize, tulong) ::
-               (_lastLLSize__1, tulong) :: (_t'14, tint) :: (_t'13, tint) ::
-               (_t'12, tuint) :: (_t'11, tuint) :: (_t'10, tulong) ::
-               (_t'9, tuint) :: (_t'8, tulong) :: (_t'7, tint) ::
-               (_t'6, tint) :: (_t'5, tuint) :: (_t'4, tulong) ::
-               (_t'3, tuint) :: (_t'2, tulong) :: (_t'1, (tptr tvoid)) ::
-               (_t'37, (tptr tuchar)) :: (_t'36, (tptr tvoid)) ::
-               (_t'35, (tptr tvoid)) :: (_t'34, (tptr tvoid)) ::
-               (_t'33, tuint) ::
-               (_t'32, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'31, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'30, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'29, tulong) :: (_t'28, (tptr tuchar)) ::
-               (_t'27, (tptr tuchar)) :: (_t'26, tulong) ::
-               (_t'25, (tptr tuchar)) :: (_t'24, (tptr tuchar)) ::
-               (_t'23, (tptr tuchar)) :: (_t'22, (tptr tuchar)) ::
-               (_t'21, tulong) :: (_t'20, tulong) ::
-               (_t'19, (tptr tuchar)) :: (_t'18, (tptr tuchar)) ::
-               (_t'17, tint) :: (_t'16, (tptr tuchar)) ::
-               (_t'15, (tptr tuchar)) :: nil);
+               (_lastLLSize__1, tulong) :: (_t'17, tlong) ::
+               (_t'16, tlong) :: (_t'15, tint) :: (_t'14, tint) ::
+               (_t'13, tlong) :: (_t'12, tuint) :: (_t'11, tuint) ::
+               (_t'10, tulong) :: (_t'9, tuint) :: (_t'8, tulong) ::
+               (_t'7, tint) :: (_t'6, tint) :: (_t'5, tuint) ::
+               (_t'4, tulong) :: (_t'3, tuint) :: (_t'2, tulong) ::
+               (_t'1, (tptr tvoid)) :: (_t'40, (tptr tuchar)) ::
+               (_t'39, (tptr tvoid)) :: (_t'38, (tptr tvoid)) ::
+               (_t'37, (tptr tvoid)) :: (_t'36, tuint) ::
+               (_t'35, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+               (_t'34, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+               (_t'33, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+               (_t'32, tulong) :: (_t'31, (tptr tuchar)) ::
+               (_t'30, (tptr tuchar)) :: (_t'29, tulong) ::
+               (_t'28, (tptr tuchar)) :: (_t'27, (tptr tuchar)) ::
+               (_t'26, (tptr tuchar)) :: (_t'25, (tptr tuchar)) ::
+               (_t'24, tulong) :: (_t'23, tulong) ::
+               (_t'22, (tptr tuchar)) :: (_t'21, (tptr tuchar)) ::
+               (_t'20, tint) :: (_t'19, (tptr tuchar)) ::
+               (_t'18, (tptr tuchar)) :: nil);
   fn_body :=
 (Ssequence
   (Sset _ostart (Ecast (Etempvar _dst (tptr tvoid)) (tptr tuchar)))
@@ -52072,12 +52578,12 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
       (Sset _op (Etempvar _ostart (tptr tuchar)))
       (Ssequence
         (Ssequence
-          (Sset _t'37
+          (Sset _t'40
             (Efield
               (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                 (Tstruct _ZSTD_DCtx_s noattr)) _litPtr (tptr tuchar)))
           (Sassign (Evar _litPtr (tptr tuchar))
-            (Etempvar _t'37 (tptr tuchar))))
+            (Etempvar _t'40 (tptr tuchar))))
         (Ssequence
           (Sset _litBufferEnd
             (Efield
@@ -52085,32 +52591,32 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                 (Tstruct _ZSTD_DCtx_s noattr)) _litBufferEnd (tptr tuchar)))
           (Ssequence
             (Ssequence
-              (Sset _t'36
+              (Sset _t'39
                 (Efield
                   (Ederef
                     (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                     (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart (tptr tvoid)))
               (Sset _prefixStart
-                (Ecast (Etempvar _t'36 (tptr tvoid)) (tptr tuchar))))
+                (Ecast (Etempvar _t'39 (tptr tvoid)) (tptr tuchar))))
             (Ssequence
               (Ssequence
-                (Sset _t'35
+                (Sset _t'38
                   (Efield
                     (Ederef
                       (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                       (Tstruct _ZSTD_DCtx_s noattr)) _virtualStart
                     (tptr tvoid)))
                 (Sset _vBase
-                  (Ecast (Etempvar _t'35 (tptr tvoid)) (tptr tuchar))))
+                  (Ecast (Etempvar _t'38 (tptr tvoid)) (tptr tuchar))))
               (Ssequence
                 (Ssequence
-                  (Sset _t'34
+                  (Sset _t'37
                     (Efield
                       (Ederef
                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                         (Tstruct _ZSTD_DCtx_s noattr)) _dictEnd (tptr tvoid)))
                   (Sset _dictEnd
-                    (Ecast (Etempvar _t'34 (tptr tvoid)) (tptr tuchar))))
+                    (Ecast (Etempvar _t'37 (tptr tvoid)) (tptr tuchar))))
                 (Ssequence
                   (Sloop Sskip Sbreak)
                   (Ssequence
@@ -52133,7 +52639,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                   Sskip
                                   Sbreak)
                                 (Ssequence
-                                  (Sset _t'33
+                                  (Sset _t'36
                                     (Ederef
                                       (Ebinop Oadd
                                         (Efield
@@ -52153,7 +52659,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                           (Evar _seqState (Tstruct ___gp_seqState_t noattr))
                                           _prevOffset (tarray tulong 3))
                                         (Etempvar _i tuint) (tptr tulong))
-                                      tulong) (Etempvar _t'33 tuint))))
+                                      tulong) (Etempvar _t'36 tuint))))
                               (Sset _i
                                 (Ebinop Oadd (Etempvar _i tuint)
                                   (Econst_int (Int.repr 1) tint) tuint))))
@@ -52208,7 +52714,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                               Sbreak)
                             (Ssequence
                               (Ssequence
-                                (Sset _t'32
+                                (Sset _t'35
                                   (Efield
                                     (Ederef
                                       (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -52233,11 +52739,11 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                        _DStream
                                        (Tstruct ___gp_BIT_DStream_t noattr))
                                      (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                   (Etempvar _t'32 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                   (Etempvar _t'35 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                    nil)))
                               (Ssequence
                                 (Ssequence
-                                  (Sset _t'31
+                                  (Sset _t'34
                                     (Efield
                                       (Ederef
                                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -52263,11 +52769,11 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                          _DStream
                                          (Tstruct ___gp_BIT_DStream_t noattr))
                                        (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                     (Etempvar _t'31 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                     (Etempvar _t'34 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                      nil)))
                                 (Ssequence
                                   (Ssequence
-                                    (Sset _t'30
+                                    (Sset _t'33
                                       (Efield
                                         (Ederef
                                           (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -52293,7 +52799,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                            _DStream
                                            (Tstruct ___gp_BIT_DStream_t noattr))
                                          (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                       (Etempvar _t'30 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                       (Etempvar _t'33 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                        nil)))
                                   (Ssequence
                                     (Ssequence
@@ -52341,7 +52847,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                        tint) :: nil))
                                                   (Ssequence
                                                     (Ssequence
-                                                      (Sset _t'27
+                                                      (Sset _t'30
                                                         (Efield
                                                           (Ederef
                                                             (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -52349,10 +52855,10 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                           _litBufferEnd
                                                           (tptr tuchar)))
                                                       (Ssequence
-                                                        (Sset _t'28
+                                                        (Sset _t'31
                                                           (Evar _litPtr (tptr tuchar)))
                                                         (Ssequence
-                                                          (Sset _t'29
+                                                          (Sset _t'32
                                                             (Efield
                                                               (Evar _sequence (Tstruct ___gp_seq_t noattr))
                                                               _litLength
@@ -52361,21 +52867,21 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                             (Ebinop Olt
                                                               (Ecast
                                                                 (Ebinop Osub
-                                                                  (Etempvar _t'27 (tptr tuchar))
-                                                                  (Etempvar _t'28 (tptr tuchar))
+                                                                  (Etempvar _t'30 (tptr tuchar))
+                                                                  (Etempvar _t'31 (tptr tuchar))
                                                                   tlong)
                                                                 tulong)
-                                                              (Etempvar _t'29 tulong)
+                                                              (Etempvar _t'32 tulong)
                                                               tint)
                                                             Sbreak
                                                             Sskip))))
                                                     (Ssequence
                                                       (Ssequence
                                                         (Ssequence
-                                                          (Sset _t'25
+                                                          (Sset _t'28
                                                             (Evar _litPtr (tptr tuchar)))
                                                           (Ssequence
-                                                            (Sset _t'26
+                                                            (Sset _t'29
                                                               (Efield
                                                                 (Evar _sequence (Tstruct ___gp_seq_t noattr))
                                                                 _litLength
@@ -52398,8 +52904,8 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                                (Etempvar _oend (tptr tuchar)) ::
                                                                (Ebinop Osub
                                                                  (Ebinop Oadd
-                                                                   (Etempvar _t'25 (tptr tuchar))
-                                                                   (Etempvar _t'26 tulong)
+                                                                   (Etempvar _t'28 (tptr tuchar))
+                                                                   (Etempvar _t'29 tulong)
                                                                    (tptr tuchar))
                                                                  (Econst_int (Int.repr 32) tint)
                                                                  (tptr tuchar)) ::
@@ -52451,7 +52957,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                              tint)
                                                 (Ssequence
                                                   (Ssequence
-                                                    (Sset _t'23
+                                                    (Sset _t'26
                                                       (Efield
                                                         (Ederef
                                                           (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -52459,13 +52965,13 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                         _litBufferEnd
                                                         (tptr tuchar)))
                                                     (Ssequence
-                                                      (Sset _t'24
+                                                      (Sset _t'27
                                                         (Evar _litPtr (tptr tuchar)))
                                                       (Sset _leftoverLit
                                                         (Ecast
                                                           (Ebinop Osub
-                                                            (Etempvar _t'23 (tptr tuchar))
-                                                            (Etempvar _t'24 (tptr tuchar))
+                                                            (Etempvar _t'26 (tptr tuchar))
+                                                            (Etempvar _t'27 (tptr tuchar))
                                                             tlong) tulong))))
                                                   (Ssequence
                                                     (Sloop Sskip Sbreak)
@@ -52519,7 +53025,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                             Sbreak)
                                                           (Ssequence
                                                             (Ssequence
-                                                              (Sset _t'22
+                                                              (Sset _t'25
                                                                 (Evar _litPtr (tptr tuchar)))
                                                               (Scall None
                                                                 (Evar _ZSTD_safecopyDstBeforeSrc 
@@ -52530,12 +53036,12 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                                    nil) tvoid
                                                                   cc_default))
                                                                 ((Etempvar _op (tptr tuchar)) ::
-                                                                 (Etempvar _t'22 (tptr tuchar)) ::
+                                                                 (Etempvar _t'25 (tptr tuchar)) ::
                                                                  (Etempvar _leftoverLit tulong) ::
                                                                  nil)))
                                                             (Ssequence
                                                               (Ssequence
-                                                                (Sset _t'21
+                                                                (Sset _t'24
                                                                   (Efield
                                                                     (Evar _sequence (Tstruct ___gp_seq_t noattr))
                                                                     _litLength
@@ -52546,7 +53052,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                                     _litLength
                                                                     tulong)
                                                                   (Ebinop Osub
-                                                                    (Etempvar _t'21 tulong)
+                                                                    (Etempvar _t'24 tulong)
                                                                     (Etempvar _leftoverLit tulong)
                                                                     tulong)))
                                                               (Sset _op
@@ -52893,7 +53399,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                       Sskip
                                                       Sbreak)
                                                     (Ssequence
-                                                      (Sset _t'20
+                                                      (Sset _t'23
                                                         (Ederef
                                                           (Ebinop Oadd
                                                             (Efield
@@ -52919,7 +53425,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                             (tptr tuint))
                                                           tuint)
                                                         (Ecast
-                                                          (Etempvar _t'20 tulong)
+                                                          (Etempvar _t'23 tulong)
                                                           tuint))))
                                                   (Sset _i__1
                                                     (Ebinop Oadd
@@ -52929,57 +53435,71 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                       Sskip)
                     (Ssequence
                       (Ssequence
-                        (Sset _t'17
+                        (Sset _t'20
                           (Efield
                             (Ederef
                               (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                               (Tstruct _ZSTD_DCtx_s noattr))
                             _litBufferLocation tint))
-                        (Sifthenelse (Ebinop Oeq (Etempvar _t'17 tint)
+                        (Sifthenelse (Ebinop Oeq (Etempvar _t'20 tint)
                                        (Econst_int (Int.repr 2) tint) tint)
                           (Ssequence
                             (Ssequence
-                              (Sset _t'19 (Evar _litPtr (tptr tuchar)))
+                              (Sset _t'22 (Evar _litPtr (tptr tuchar)))
                               (Sset _lastLLSize
                                 (Ecast
                                   (Ebinop Osub
                                     (Etempvar _litBufferEnd (tptr tuchar))
-                                    (Etempvar _t'19 (tptr tuchar)) tlong)
+                                    (Etempvar _t'22 (tptr tuchar)) tlong)
                                   tulong)))
                             (Ssequence
                               (Sloop Sskip Sbreak)
                               (Ssequence
                                 (Sloop
-                                  (Sifthenelse (Ebinop Ogt
-                                                 (Etempvar _lastLLSize tulong)
-                                                 (Ecast
-                                                   (Ebinop Osub
-                                                     (Etempvar _oend (tptr tuchar))
-                                                     (Etempvar _op (tptr tuchar))
-                                                     tlong) tulong) tint)
-                                    (Ssequence
-                                      (Sloop Sskip Sbreak)
+                                  (Ssequence
+                                    (Sifthenelse (Ebinop Oeq
+                                                   (Etempvar _oend (tptr tuchar))
+                                                   (Etempvar _op (tptr tuchar))
+                                                   tint)
+                                      (Sset _t'13
+                                        (Ecast (Econst_int (Int.repr 0) tint)
+                                          tlong))
+                                      (Sset _t'13
+                                        (Ecast
+                                          (Ebinop Osub
+                                            (Etempvar _oend (tptr tuchar))
+                                            (Etempvar _op (tptr tuchar))
+                                            tlong) tlong)))
+                                    (Sifthenelse (Ebinop Ogt
+                                                   (Etempvar _lastLLSize tulong)
+                                                   (Ecast
+                                                     (Etempvar _t'13 tlong)
+                                                     tulong) tint)
                                       (Ssequence
-                                        (Sloop
-                                          (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                            (Scall None
-                                              (Evar __force_has_format_string 
-                                              (Tfunction
-                                                ((tptr tschar) :: nil) tvoid
-                                                {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                              ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                               nil))
-                                            Sskip)
-                                          Sbreak)
+                                        (Sloop Sskip Sbreak)
                                         (Ssequence
-                                          (Sloop Sskip Sbreak)
+                                          (Sloop
+                                            (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                              (Scall None
+                                                (Evar __force_has_format_string 
+                                                (Tfunction
+                                                  ((tptr tschar) :: nil)
+                                                  tvoid
+                                                  {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                                ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                                 nil))
+                                              Sskip)
+                                            Sbreak)
                                           (Ssequence
                                             (Sloop Sskip Sbreak)
-                                            (Sreturn (Some (Ecast
-                                                             (Eunop Oneg
-                                                               (Econst_int (Int.repr 70) tint)
-                                                               tint) tulong)))))))
-                                    Sskip)
+                                            (Ssequence
+                                              (Sloop Sskip Sbreak)
+                                              (Sreturn (Some (Ecast
+                                                               (Eunop Oneg
+                                                                 (Econst_int (Int.repr 70) tint)
+                                                                 tint)
+                                                               tulong)))))))
+                                      Sskip))
                                   Sbreak)
                                 (Ssequence
                                   (Sifthenelse (Ebinop One
@@ -52989,7 +53509,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                    (tptr tvoid)) tint)
                                     (Ssequence
                                       (Ssequence
-                                        (Sset _t'18
+                                        (Sset _t'21
                                           (Evar _litPtr (tptr tuchar)))
                                         (Scall None
                                           (Evar _memmove (Tfunction
@@ -52999,7 +53519,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                            (tptr tvoid)
                                                            cc_default))
                                           ((Etempvar _op (tptr tuchar)) ::
-                                           (Etempvar _t'18 (tptr tuchar)) ::
+                                           (Etempvar _t'21 (tptr tuchar)) ::
                                            (Etempvar _lastLLSize tulong) ::
                                            nil)))
                                       (Sset _op
@@ -53028,13 +53548,13 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                            (Econst_int (Int.repr 128) tint)
                                                            (Econst_int (Int.repr 10) tint)
                                                            tint) tint)
-                                            (Sset _t'13
+                                            (Sset _t'14
                                               (Ecast
                                                 (Ebinop Oshl
                                                   (Econst_int (Int.repr 1) tint)
                                                   (Econst_int (Int.repr 16) tint)
                                                   tint) tint))
-                                            (Sset _t'13
+                                            (Sset _t'14
                                               (Ecast
                                                 (Ebinop Oshl
                                                   (Econst_int (Int.repr 128) tint)
@@ -53042,9 +53562,9 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                   tint) tint)))
                                           (Sifthenelse (Ebinop Ogt
                                                          (Econst_int (Int.repr 64) tint)
-                                                         (Etempvar _t'13 tint)
+                                                         (Etempvar _t'14 tint)
                                                          tint)
-                                            (Sset _t'14
+                                            (Sset _t'15
                                               (Ecast
                                                 (Econst_int (Int.repr 64) tint)
                                                 tint))
@@ -53058,26 +53578,26 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                              (Econst_int (Int.repr 10) tint)
                                                              tint) tint)
                                               (Ssequence
-                                                (Sset _t'14
+                                                (Sset _t'15
                                                   (Ecast
                                                     (Ebinop Oshl
                                                       (Econst_int (Int.repr 1) tint)
                                                       (Econst_int (Int.repr 16) tint)
                                                       tint) tint))
-                                                (Sset _t'14
+                                                (Sset _t'15
                                                   (Ecast
-                                                    (Etempvar _t'14 tint)
+                                                    (Etempvar _t'15 tint)
                                                     tint)))
                                               (Ssequence
-                                                (Sset _t'14
+                                                (Sset _t'15
                                                   (Ecast
                                                     (Ebinop Oshl
                                                       (Econst_int (Int.repr 128) tint)
                                                       (Econst_int (Int.repr 10) tint)
                                                       tint) tint))
-                                                (Sset _t'14
+                                                (Sset _t'15
                                                   (Ecast
-                                                    (Etempvar _t'14 tint)
+                                                    (Etempvar _t'15 tint)
                                                     tint))))))
                                         (Sset _litBufferEnd
                                           (Ebinop Oadd
@@ -53087,7 +53607,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                 (Tstruct _ZSTD_DCtx_s noattr))
                                               _litExtraBuffer
                                               (tarray tuchar 65568))
-                                            (Etempvar _t'14 tint)
+                                            (Etempvar _t'15 tint)
                                             (tptr tuchar))))
                                       (Sassign
                                         (Efield
@@ -53100,47 +53620,59 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                       (Ssequence
                         (Ssequence
                           (Ssequence
-                            (Sset _t'16 (Evar _litPtr (tptr tuchar)))
+                            (Sset _t'19 (Evar _litPtr (tptr tuchar)))
                             (Sset _lastLLSize__1
                               (Ecast
                                 (Ebinop Osub
                                   (Etempvar _litBufferEnd (tptr tuchar))
-                                  (Etempvar _t'16 (tptr tuchar)) tlong)
+                                  (Etempvar _t'19 (tptr tuchar)) tlong)
                                 tulong)))
                           (Ssequence
                             (Sloop Sskip Sbreak)
                             (Ssequence
                               (Sloop
-                                (Sifthenelse (Ebinop Ogt
-                                               (Etempvar _lastLLSize__1 tulong)
-                                               (Ecast
-                                                 (Ebinop Osub
-                                                   (Etempvar _oend (tptr tuchar))
-                                                   (Etempvar _op (tptr tuchar))
-                                                   tlong) tulong) tint)
-                                  (Ssequence
-                                    (Sloop Sskip Sbreak)
+                                (Ssequence
+                                  (Sifthenelse (Ebinop Oeq
+                                                 (Etempvar _oend (tptr tuchar))
+                                                 (Etempvar _op (tptr tuchar))
+                                                 tint)
+                                    (Sset _t'16
+                                      (Ecast (Econst_int (Int.repr 0) tint)
+                                        tlong))
+                                    (Sset _t'16
+                                      (Ecast
+                                        (Ebinop Osub
+                                          (Etempvar _oend (tptr tuchar))
+                                          (Etempvar _op (tptr tuchar)) tlong)
+                                        tlong)))
+                                  (Sifthenelse (Ebinop Ogt
+                                                 (Etempvar _lastLLSize__1 tulong)
+                                                 (Ecast
+                                                   (Etempvar _t'16 tlong)
+                                                   tulong) tint)
                                     (Ssequence
-                                      (Sloop
-                                        (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                          (Scall None
-                                            (Evar __force_has_format_string 
-                                            (Tfunction ((tptr tschar) :: nil)
-                                              tvoid
-                                              {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                            ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                             nil))
-                                          Sskip)
-                                        Sbreak)
+                                      (Sloop Sskip Sbreak)
                                       (Ssequence
-                                        (Sloop Sskip Sbreak)
+                                        (Sloop
+                                          (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                            (Scall None
+                                              (Evar __force_has_format_string 
+                                              (Tfunction
+                                                ((tptr tschar) :: nil) tvoid
+                                                {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                              ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                               nil))
+                                            Sskip)
+                                          Sbreak)
                                         (Ssequence
                                           (Sloop Sskip Sbreak)
-                                          (Sreturn (Some (Ecast
-                                                           (Eunop Oneg
-                                                             (Econst_int (Int.repr 70) tint)
-                                                             tint) tulong)))))))
-                                  Sskip)
+                                          (Ssequence
+                                            (Sloop Sskip Sbreak)
+                                            (Sreturn (Some (Ecast
+                                                             (Eunop Oneg
+                                                               (Econst_int (Int.repr 70) tint)
+                                                               tint) tulong)))))))
+                                    Sskip))
                                 Sbreak)
                               (Sifthenelse (Ebinop One
                                              (Etempvar _op (tptr tuchar))
@@ -53149,7 +53681,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                (tptr tvoid)) tint)
                                 (Ssequence
                                   (Ssequence
-                                    (Sset _t'15 (Evar _litPtr (tptr tuchar)))
+                                    (Sset _t'18 (Evar _litPtr (tptr tuchar)))
                                     (Scall None
                                       (Evar _memcpy (Tfunction
                                                       ((tptr tvoid) ::
@@ -53158,7 +53690,7 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                                       (tptr tvoid)
                                                       cc_default))
                                       ((Etempvar _op (tptr tuchar)) ::
-                                       (Etempvar _t'15 (tptr tuchar)) ::
+                                       (Etempvar _t'18 (tptr tuchar)) ::
                                        (Etempvar _lastLLSize__1 tulong) ::
                                        nil)))
                                   (Sset _op
@@ -53168,11 +53700,20 @@ Definition f_ZSTD_decompressSequences_bodySplitLitBuffer := {|
                                 Sskip))))
                         (Ssequence
                           (Sloop Sskip Sbreak)
-                          (Sreturn (Some (Ecast
-                                           (Ebinop Osub
-                                             (Etempvar _op (tptr tuchar))
-                                             (Etempvar _ostart (tptr tuchar))
-                                             tlong) tulong))))))))))))))))
+                          (Ssequence
+                            (Sifthenelse (Ebinop Oeq
+                                           (Etempvar _op (tptr tuchar))
+                                           (Etempvar _ostart (tptr tuchar))
+                                           tint)
+                              (Sset _t'17
+                                (Ecast (Econst_int (Int.repr 0) tint) tlong))
+                              (Sset _t'17
+                                (Ecast
+                                  (Ebinop Osub (Etempvar _op (tptr tuchar))
+                                    (Etempvar _ostart (tptr tuchar)) tlong)
+                                  tlong)))
+                            (Sreturn (Some (Ecast (Etempvar _t'17 tlong)
+                                             tulong)))))))))))))))))
 |}.
 
 Definition f_ZSTD_decompressSequences_body := {|
@@ -53190,30 +53731,30 @@ Definition f_ZSTD_decompressSequences_body := {|
                (_prefixStart, (tptr tuchar)) :: (_vBase, (tptr tuchar)) ::
                (_dictEnd, (tptr tuchar)) :: (_i, tuint) ::
                (_oneSeqSize, tulong) :: (_i__1, tuint) ::
-               (_lastLLSize, tulong) :: (_t'7, tuint) :: (_t'6, tuint) ::
-               (_t'5, tulong) :: (_t'4, tuint) :: (_t'3, tulong) ::
-               (_t'2, (tptr tvoid)) :: (_t'1, (tptr tuchar)) ::
-               (_t'22, (tptr tuchar)) :: (_t'21, tint) ::
-               (_t'20, (tptr tuchar)) :: (_t'19, tulong) ::
-               (_t'18, (tptr tuchar)) :: (_t'17, (tptr tvoid)) ::
-               (_t'16, (tptr tvoid)) :: (_t'15, (tptr tvoid)) ::
-               (_t'14, tuint) ::
+               (_lastLLSize, tulong) :: (_t'9, tlong) :: (_t'8, tlong) ::
+               (_t'7, tuint) :: (_t'6, tuint) :: (_t'5, tulong) ::
+               (_t'4, tuint) :: (_t'3, tulong) :: (_t'2, (tptr tvoid)) ::
+               (_t'1, (tptr tuchar)) :: (_t'24, (tptr tuchar)) ::
+               (_t'23, tint) :: (_t'22, (tptr tuchar)) :: (_t'21, tulong) ::
+               (_t'20, (tptr tuchar)) :: (_t'19, (tptr tvoid)) ::
+               (_t'18, (tptr tvoid)) :: (_t'17, (tptr tvoid)) ::
+               (_t'16, tuint) ::
+               (_t'15, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+               (_t'14, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                (_t'13, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'12, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'11, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'10, tulong) :: (_t'9, (tptr tuchar)) ::
-               (_t'8, (tptr tuchar)) :: nil);
+               (_t'12, tulong) :: (_t'11, (tptr tuchar)) ::
+               (_t'10, (tptr tuchar)) :: nil);
   fn_body :=
 (Ssequence
   (Sset _ostart (Ecast (Etempvar _dst (tptr tvoid)) (tptr tuchar)))
   (Ssequence
     (Ssequence
       (Ssequence
-        (Sset _t'21
+        (Sset _t'23
           (Efield
             (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
               (Tstruct _ZSTD_DCtx_s noattr)) _litBufferLocation tint))
-        (Sifthenelse (Ebinop Oeq (Etempvar _t'21 tint)
+        (Sifthenelse (Ebinop Oeq (Etempvar _t'23 tint)
                        (Econst_int (Int.repr 0) tint) tint)
           (Ssequence
             (Scall (Some _t'2)
@@ -53226,62 +53767,62 @@ Definition f_ZSTD_decompressSequences_body := {|
               (Ecast (Ecast (Etempvar _t'2 (tptr tvoid)) (tptr tuchar))
                 (tptr tuchar))))
           (Ssequence
-            (Sset _t'22
+            (Sset _t'24
               (Efield
                 (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                   (Tstruct _ZSTD_DCtx_s noattr)) _litBuffer (tptr tuchar)))
-            (Sset _t'1 (Ecast (Etempvar _t'22 (tptr tuchar)) (tptr tuchar))))))
+            (Sset _t'1 (Ecast (Etempvar _t'24 (tptr tuchar)) (tptr tuchar))))))
       (Sset _oend (Etempvar _t'1 (tptr tuchar))))
     (Ssequence
       (Sset _op (Etempvar _ostart (tptr tuchar)))
       (Ssequence
         (Ssequence
-          (Sset _t'20
+          (Sset _t'22
             (Efield
               (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                 (Tstruct _ZSTD_DCtx_s noattr)) _litPtr (tptr tuchar)))
           (Sassign (Evar _litPtr (tptr tuchar))
-            (Etempvar _t'20 (tptr tuchar))))
+            (Etempvar _t'22 (tptr tuchar))))
         (Ssequence
           (Ssequence
-            (Sset _t'18 (Evar _litPtr (tptr tuchar)))
+            (Sset _t'20 (Evar _litPtr (tptr tuchar)))
             (Ssequence
-              (Sset _t'19
+              (Sset _t'21
                 (Efield
                   (Ederef
                     (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                     (Tstruct _ZSTD_DCtx_s noattr)) _litSize tulong))
               (Sset _litEnd
-                (Ebinop Oadd (Etempvar _t'18 (tptr tuchar))
-                  (Etempvar _t'19 tulong) (tptr tuchar)))))
+                (Ebinop Oadd (Etempvar _t'20 (tptr tuchar))
+                  (Etempvar _t'21 tulong) (tptr tuchar)))))
           (Ssequence
             (Ssequence
-              (Sset _t'17
+              (Sset _t'19
                 (Efield
                   (Ederef
                     (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                     (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart (tptr tvoid)))
               (Sset _prefixStart
-                (Ecast (Etempvar _t'17 (tptr tvoid)) (tptr tuchar))))
+                (Ecast (Etempvar _t'19 (tptr tvoid)) (tptr tuchar))))
             (Ssequence
               (Ssequence
-                (Sset _t'16
+                (Sset _t'18
                   (Efield
                     (Ederef
                       (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                       (Tstruct _ZSTD_DCtx_s noattr)) _virtualStart
                     (tptr tvoid)))
                 (Sset _vBase
-                  (Ecast (Etempvar _t'16 (tptr tvoid)) (tptr tuchar))))
+                  (Ecast (Etempvar _t'18 (tptr tvoid)) (tptr tuchar))))
               (Ssequence
                 (Ssequence
-                  (Sset _t'15
+                  (Sset _t'17
                     (Efield
                       (Ederef
                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                         (Tstruct _ZSTD_DCtx_s noattr)) _dictEnd (tptr tvoid)))
                   (Sset _dictEnd
-                    (Ecast (Etempvar _t'15 (tptr tvoid)) (tptr tuchar))))
+                    (Ecast (Etempvar _t'17 (tptr tvoid)) (tptr tuchar))))
                 (Ssequence
                   (Sloop Sskip Sbreak)
                   (Ssequence
@@ -53304,7 +53845,7 @@ Definition f_ZSTD_decompressSequences_body := {|
                                   Sskip
                                   Sbreak)
                                 (Ssequence
-                                  (Sset _t'14
+                                  (Sset _t'16
                                     (Ederef
                                       (Ebinop Oadd
                                         (Efield
@@ -53324,7 +53865,7 @@ Definition f_ZSTD_decompressSequences_body := {|
                                           (Evar _seqState (Tstruct ___gp_seqState_t noattr))
                                           _prevOffset (tarray tulong 3))
                                         (Etempvar _i tuint) (tptr tulong))
-                                      tulong) (Etempvar _t'14 tuint))))
+                                      tulong) (Etempvar _t'16 tuint))))
                               (Sset _i
                                 (Ebinop Oadd (Etempvar _i tuint)
                                   (Econst_int (Int.repr 1) tint) tuint))))
@@ -53379,7 +53920,7 @@ Definition f_ZSTD_decompressSequences_body := {|
                               Sbreak)
                             (Ssequence
                               (Ssequence
-                                (Sset _t'13
+                                (Sset _t'15
                                   (Efield
                                     (Ederef
                                       (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -53404,11 +53945,11 @@ Definition f_ZSTD_decompressSequences_body := {|
                                        _DStream
                                        (Tstruct ___gp_BIT_DStream_t noattr))
                                      (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                   (Etempvar _t'13 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                   (Etempvar _t'15 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                    nil)))
                               (Ssequence
                                 (Ssequence
-                                  (Sset _t'12
+                                  (Sset _t'14
                                     (Efield
                                       (Ederef
                                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -53434,11 +53975,11 @@ Definition f_ZSTD_decompressSequences_body := {|
                                          _DStream
                                          (Tstruct ___gp_BIT_DStream_t noattr))
                                        (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                     (Etempvar _t'12 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                     (Etempvar _t'14 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                      nil)))
                                 (Ssequence
                                   (Ssequence
-                                    (Sset _t'11
+                                    (Sset _t'13
                                       (Efield
                                         (Ederef
                                           (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -53464,7 +54005,7 @@ Definition f_ZSTD_decompressSequences_body := {|
                                            _DStream
                                            (Tstruct ___gp_BIT_DStream_t noattr))
                                          (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                       (Etempvar _t'11 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                       (Etempvar _t'13 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                        nil)))
                                   (Ssequence
                                     (Sloop
@@ -53599,7 +54140,7 @@ Definition f_ZSTD_decompressSequences_body := {|
                                               Sskip
                                               Sbreak)
                                             (Ssequence
-                                              (Sset _t'10
+                                              (Sset _t'12
                                                 (Ederef
                                                   (Ebinop Oadd
                                                     (Efield
@@ -53622,7 +54163,7 @@ Definition f_ZSTD_decompressSequences_body := {|
                                                     (Etempvar _i__1 tuint)
                                                     (tptr tuint)) tuint)
                                                 (Ecast
-                                                  (Etempvar _t'10 tulong)
+                                                  (Etempvar _t'12 tulong)
                                                   tuint))))
                                           (Sset _i__1
                                             (Ebinop Oadd
@@ -53633,45 +54174,56 @@ Definition f_ZSTD_decompressSequences_body := {|
                     (Ssequence
                       (Ssequence
                         (Ssequence
-                          (Sset _t'9 (Evar _litPtr (tptr tuchar)))
+                          (Sset _t'11 (Evar _litPtr (tptr tuchar)))
                           (Sset _lastLLSize
                             (Ecast
                               (Ebinop Osub (Etempvar _litEnd (tptr tuchar))
-                                (Etempvar _t'9 (tptr tuchar)) tlong) tulong)))
+                                (Etempvar _t'11 (tptr tuchar)) tlong) tulong)))
                         (Ssequence
                           (Sloop Sskip Sbreak)
                           (Ssequence
                             (Sloop
-                              (Sifthenelse (Ebinop Ogt
-                                             (Etempvar _lastLLSize tulong)
-                                             (Ecast
-                                               (Ebinop Osub
-                                                 (Etempvar _oend (tptr tuchar))
-                                                 (Etempvar _op (tptr tuchar))
-                                                 tlong) tulong) tint)
-                                (Ssequence
-                                  (Sloop Sskip Sbreak)
+                              (Ssequence
+                                (Sifthenelse (Ebinop Oeq
+                                               (Etempvar _oend (tptr tuchar))
+                                               (Etempvar _op (tptr tuchar))
+                                               tint)
+                                  (Sset _t'8
+                                    (Ecast (Econst_int (Int.repr 0) tint)
+                                      tlong))
+                                  (Sset _t'8
+                                    (Ecast
+                                      (Ebinop Osub
+                                        (Etempvar _oend (tptr tuchar))
+                                        (Etempvar _op (tptr tuchar)) tlong)
+                                      tlong)))
+                                (Sifthenelse (Ebinop Ogt
+                                               (Etempvar _lastLLSize tulong)
+                                               (Ecast (Etempvar _t'8 tlong)
+                                                 tulong) tint)
                                   (Ssequence
-                                    (Sloop
-                                      (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                        (Scall None
-                                          (Evar __force_has_format_string 
-                                          (Tfunction ((tptr tschar) :: nil)
-                                            tvoid
-                                            {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                          ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                           nil))
-                                        Sskip)
-                                      Sbreak)
+                                    (Sloop Sskip Sbreak)
                                     (Ssequence
-                                      (Sloop Sskip Sbreak)
+                                      (Sloop
+                                        (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                          (Scall None
+                                            (Evar __force_has_format_string 
+                                            (Tfunction ((tptr tschar) :: nil)
+                                              tvoid
+                                              {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                            ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                             nil))
+                                          Sskip)
+                                        Sbreak)
                                       (Ssequence
                                         (Sloop Sskip Sbreak)
-                                        (Sreturn (Some (Ecast
-                                                         (Eunop Oneg
-                                                           (Econst_int (Int.repr 70) tint)
-                                                           tint) tulong)))))))
-                                Sskip)
+                                        (Ssequence
+                                          (Sloop Sskip Sbreak)
+                                          (Sreturn (Some (Ecast
+                                                           (Eunop Oneg
+                                                             (Econst_int (Int.repr 70) tint)
+                                                             tint) tulong)))))))
+                                  Sskip))
                               Sbreak)
                             (Sifthenelse (Ebinop One
                                            (Etempvar _op (tptr tuchar))
@@ -53680,7 +54232,7 @@ Definition f_ZSTD_decompressSequences_body := {|
                                              (tptr tvoid)) tint)
                               (Ssequence
                                 (Ssequence
-                                  (Sset _t'8 (Evar _litPtr (tptr tuchar)))
+                                  (Sset _t'10 (Evar _litPtr (tptr tuchar)))
                                   (Scall None
                                     (Evar _memcpy (Tfunction
                                                     ((tptr tvoid) ::
@@ -53688,7 +54240,7 @@ Definition f_ZSTD_decompressSequences_body := {|
                                                      tulong :: nil)
                                                     (tptr tvoid) cc_default))
                                     ((Etempvar _op (tptr tuchar)) ::
-                                     (Etempvar _t'8 (tptr tuchar)) ::
+                                     (Etempvar _t'10 (tptr tuchar)) ::
                                      (Etempvar _lastLLSize tulong) :: nil)))
                                 (Sset _op
                                   (Ebinop Oadd (Etempvar _op (tptr tuchar))
@@ -53697,11 +54249,19 @@ Definition f_ZSTD_decompressSequences_body := {|
                               Sskip))))
                       (Ssequence
                         (Sloop Sskip Sbreak)
-                        (Sreturn (Some (Ecast
-                                         (Ebinop Osub
-                                           (Etempvar _op (tptr tuchar))
-                                           (Etempvar _ostart (tptr tuchar))
-                                           tlong) tulong)))))))))))))))
+                        (Ssequence
+                          (Sifthenelse (Ebinop Oeq
+                                         (Etempvar _op (tptr tuchar))
+                                         (Etempvar _ostart (tptr tuchar))
+                                         tint)
+                            (Sset _t'9
+                              (Ecast (Econst_int (Int.repr 0) tint) tlong))
+                            (Sset _t'9
+                              (Ecast
+                                (Ebinop Osub (Etempvar _op (tptr tuchar))
+                                  (Etempvar _ostart (tptr tuchar)) tlong)
+                                tlong)))
+                          (Sreturn (Some (Ecast (Etempvar _t'9 tlong) tulong))))))))))))))))
 |}.
 
 Definition f_ZSTD_decompressSequences_default := {|
@@ -53867,7 +54427,8 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                (_leftoverLit__1, tulong) :: (_oneSeqSize__2, tulong) ::
                (_oneSeqSize__3, tulong) :: (_i__1, tuint) ::
                (_lastLLSize, tulong) :: (_lastLLSize__1, tulong) ::
-               (_t'29, tint) :: (_t'28, tint) :: (_t'27, tint) ::
+               (_t'32, tlong) :: (_t'31, tlong) :: (_t'30, tint) ::
+               (_t'29, tint) :: (_t'28, tlong) :: (_t'27, tint) ::
                (_t'26, tuint) :: (_t'25, tulong) :: (_t'24, tulong) ::
                (_t'23, tulong) :: (_t'22, tuint) :: (_t'21, tulong) ::
                (_t'20, tint) :: (_t'19, tint) :: (_t'18, tuint) ::
@@ -53877,44 +54438,44 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                (_t'8, tint) :: (_t'7, tint) :: (_t'6, tulong) ::
                (_t'5, tuint) :: (_t'4, tulong) :: (_t'3, tint) ::
                (_t'2, (tptr tvoid)) :: (_t'1, (tptr tuchar)) ::
-               (_t'67, (tptr tuchar)) :: (_t'66, tint) ::
-               (_t'65, (tptr tuchar)) :: (_t'64, (tptr tvoid)) ::
-               (_t'63, (tptr tvoid)) :: (_t'62, (tptr tvoid)) ::
-               (_t'61, tuint) ::
-               (_t'60, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'59, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'58, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
-               (_t'57, tulong) :: (_t'56, (tptr tuchar)) ::
-               (_t'55, (tptr tuchar)) :: (_t'54, tint) ::
-               (_t'53, (tptr tuchar)) :: (_t'52, (tptr tuchar)) ::
-               (_t'51, (tptr tuchar)) :: (_t'50, tulong) ::
-               (_t'49, tulong) :: (_t'48, (tptr tuchar)) :: (_t'47, tint) ::
-               (_t'46, tulong) :: (_t'45, (tptr tuchar)) ::
-               (_t'44, (tptr tuchar)) :: (_t'43, tint) ::
-               (_t'42, (tptr tuchar)) :: (_t'41, (tptr tuchar)) ::
-               (_t'40, (tptr tuchar)) :: (_t'39, tulong) ::
-               (_t'38, tulong) :: (_t'37, (tptr tuchar)) :: (_t'36, tint) ::
-               (_t'35, tulong) :: (_t'34, (tptr tuchar)) ::
-               (_t'33, (tptr tuchar)) :: (_t'32, tint) ::
-               (_t'31, (tptr tuchar)) :: (_t'30, (tptr tuchar)) :: nil);
+               (_t'70, (tptr tuchar)) :: (_t'69, tint) ::
+               (_t'68, (tptr tuchar)) :: (_t'67, (tptr tvoid)) ::
+               (_t'66, (tptr tvoid)) :: (_t'65, (tptr tvoid)) ::
+               (_t'64, tuint) ::
+               (_t'63, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+               (_t'62, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+               (_t'61, (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+               (_t'60, tulong) :: (_t'59, (tptr tuchar)) ::
+               (_t'58, (tptr tuchar)) :: (_t'57, tint) ::
+               (_t'56, (tptr tuchar)) :: (_t'55, (tptr tuchar)) ::
+               (_t'54, (tptr tuchar)) :: (_t'53, tulong) ::
+               (_t'52, tulong) :: (_t'51, (tptr tuchar)) :: (_t'50, tint) ::
+               (_t'49, tulong) :: (_t'48, (tptr tuchar)) ::
+               (_t'47, (tptr tuchar)) :: (_t'46, tint) ::
+               (_t'45, (tptr tuchar)) :: (_t'44, (tptr tuchar)) ::
+               (_t'43, (tptr tuchar)) :: (_t'42, tulong) ::
+               (_t'41, tulong) :: (_t'40, (tptr tuchar)) :: (_t'39, tint) ::
+               (_t'38, tulong) :: (_t'37, (tptr tuchar)) ::
+               (_t'36, (tptr tuchar)) :: (_t'35, tint) ::
+               (_t'34, (tptr tuchar)) :: (_t'33, (tptr tuchar)) :: nil);
   fn_body :=
 (Ssequence
   (Sset _ostart (Ecast (Etempvar _dst (tptr tvoid)) (tptr tuchar)))
   (Ssequence
     (Ssequence
       (Ssequence
-        (Sset _t'66
+        (Sset _t'69
           (Efield
             (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
               (Tstruct _ZSTD_DCtx_s noattr)) _litBufferLocation tint))
-        (Sifthenelse (Ebinop Oeq (Etempvar _t'66 tint)
+        (Sifthenelse (Ebinop Oeq (Etempvar _t'69 tint)
                        (Econst_int (Int.repr 1) tint) tint)
           (Ssequence
-            (Sset _t'67
+            (Sset _t'70
               (Efield
                 (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                   (Tstruct _ZSTD_DCtx_s noattr)) _litBuffer (tptr tuchar)))
-            (Sset _t'1 (Ecast (Etempvar _t'67 (tptr tuchar)) (tptr tuchar))))
+            (Sset _t'1 (Ecast (Etempvar _t'70 (tptr tuchar)) (tptr tuchar))))
           (Ssequence
             (Scall (Some _t'2)
               (Evar _ZSTD_maybeNullPtrAdd (Tfunction
@@ -53930,12 +54491,12 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
       (Sset _op (Etempvar _ostart (tptr tuchar)))
       (Ssequence
         (Ssequence
-          (Sset _t'65
+          (Sset _t'68
             (Efield
               (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                 (Tstruct _ZSTD_DCtx_s noattr)) _litPtr (tptr tuchar)))
           (Sassign (Evar _litPtr (tptr tuchar))
-            (Etempvar _t'65 (tptr tuchar))))
+            (Etempvar _t'68 (tptr tuchar))))
         (Ssequence
           (Sset _litBufferEnd
             (Efield
@@ -53943,32 +54504,32 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                 (Tstruct _ZSTD_DCtx_s noattr)) _litBufferEnd (tptr tuchar)))
           (Ssequence
             (Ssequence
-              (Sset _t'64
+              (Sset _t'67
                 (Efield
                   (Ederef
                     (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                     (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart (tptr tvoid)))
               (Sset _prefixStart
-                (Ecast (Etempvar _t'64 (tptr tvoid)) (tptr tuchar))))
+                (Ecast (Etempvar _t'67 (tptr tvoid)) (tptr tuchar))))
             (Ssequence
               (Ssequence
-                (Sset _t'63
+                (Sset _t'66
                   (Efield
                     (Ederef
                       (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                       (Tstruct _ZSTD_DCtx_s noattr)) _virtualStart
                     (tptr tvoid)))
                 (Sset _dictStart
-                  (Ecast (Etempvar _t'63 (tptr tvoid)) (tptr tuchar))))
+                  (Ecast (Etempvar _t'66 (tptr tvoid)) (tptr tuchar))))
               (Ssequence
                 (Ssequence
-                  (Sset _t'62
+                  (Sset _t'65
                     (Efield
                       (Ederef
                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                         (Tstruct _ZSTD_DCtx_s noattr)) _dictEnd (tptr tvoid)))
                   (Sset _dictEnd
-                    (Ecast (Etempvar _t'62 (tptr tvoid)) (tptr tuchar))))
+                    (Ecast (Etempvar _t'65 (tptr tvoid)) (tptr tuchar))))
                 (Ssequence
                   (Sifthenelse (Etempvar _nbSeq tint)
                     (Ssequence
@@ -54003,7 +54564,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                     Sskip
                                     Sbreak)
                                   (Ssequence
-                                    (Sset _t'61
+                                    (Sset _t'64
                                       (Ederef
                                         (Ebinop Oadd
                                           (Efield
@@ -54023,7 +54584,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                             (Evar _seqState (Tstruct ___gp_seqState_t noattr))
                                             _prevOffset (tarray tulong 3))
                                           (Etempvar _i tint) (tptr tulong))
-                                        tulong) (Etempvar _t'61 tuint))))
+                                        tulong) (Etempvar _t'64 tuint))))
                                 (Sset _i
                                   (Ebinop Oadd (Etempvar _i tint)
                                     (Econst_int (Int.repr 1) tint) tint))))
@@ -54078,7 +54639,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                 Sbreak)
                               (Ssequence
                                 (Ssequence
-                                  (Sset _t'60
+                                  (Sset _t'63
                                     (Efield
                                       (Ederef
                                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54104,11 +54665,11 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                          _DStream
                                          (Tstruct ___gp_BIT_DStream_t noattr))
                                        (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                     (Etempvar _t'60 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                     (Etempvar _t'63 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                      nil)))
                                 (Ssequence
                                   (Ssequence
-                                    (Sset _t'59
+                                    (Sset _t'62
                                       (Efield
                                         (Ederef
                                           (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54134,11 +54695,11 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                            _DStream
                                            (Tstruct ___gp_BIT_DStream_t noattr))
                                          (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                       (Etempvar _t'59 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                       (Etempvar _t'62 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                        nil)))
                                   (Ssequence
                                     (Ssequence
-                                      (Sset _t'58
+                                      (Sset _t'61
                                         (Efield
                                           (Ederef
                                             (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54165,7 +54726,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                              _DStream
                                              (Tstruct ___gp_BIT_DStream_t noattr))
                                            (tptr (Tstruct ___gp_BIT_DStream_t noattr))) ::
-                                         (Etempvar _t'58 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
+                                         (Etempvar _t'61 (tptr (Tstruct ___gp_ZSTD_seqSymbol noattr))) ::
                                          nil)))
                                     (Ssequence
                                       (Ssequence
@@ -54270,7 +54831,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                      tint) tint) :: nil))
                                               (Ssequence
                                                 (Ssequence
-                                                  (Sset _t'54
+                                                  (Sset _t'57
                                                     (Efield
                                                       (Ederef
                                                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54278,11 +54839,11 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                       _litBufferLocation
                                                       tint))
                                                   (Sifthenelse (Ebinop Oeq
-                                                                 (Etempvar _t'54 tint)
+                                                                 (Etempvar _t'57 tint)
                                                                  (Econst_int (Int.repr 2) tint)
                                                                  tint)
                                                     (Ssequence
-                                                      (Sset _t'55
+                                                      (Sset _t'58
                                                         (Efield
                                                           (Ederef
                                                             (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54290,10 +54851,10 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                           _litBufferEnd
                                                           (tptr tuchar)))
                                                       (Ssequence
-                                                        (Sset _t'56
+                                                        (Sset _t'59
                                                           (Evar _litPtr (tptr tuchar)))
                                                         (Ssequence
-                                                          (Sset _t'57
+                                                          (Sset _t'60
                                                             (Efield
                                                               (Ederef
                                                                 (Ebinop Oadd
@@ -54317,18 +54878,18 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                               (Ebinop Olt
                                                                 (Ecast
                                                                   (Ebinop Osub
-                                                                    (Etempvar _t'55 (tptr tuchar))
-                                                                    (Etempvar _t'56 (tptr tuchar))
+                                                                    (Etempvar _t'58 (tptr tuchar))
+                                                                    (Etempvar _t'59 (tptr tuchar))
                                                                     tlong)
                                                                   tulong)
-                                                                (Etempvar _t'57 tulong)
+                                                                (Etempvar _t'60 tulong)
                                                                 tint) tbool)))))
                                                     (Sset _t'17
                                                       (Econst_int (Int.repr 0) tint))))
                                                 (Sifthenelse (Etempvar _t'17 tint)
                                                   (Ssequence
                                                     (Ssequence
-                                                      (Sset _t'52
+                                                      (Sset _t'55
                                                         (Efield
                                                           (Ederef
                                                             (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54336,13 +54897,13 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                           _litBufferEnd
                                                           (tptr tuchar)))
                                                       (Ssequence
-                                                        (Sset _t'53
+                                                        (Sset _t'56
                                                           (Evar _litPtr (tptr tuchar)))
                                                         (Sset _leftoverLit
                                                           (Ecast
                                                             (Ebinop Osub
-                                                              (Etempvar _t'52 (tptr tuchar))
-                                                              (Etempvar _t'53 (tptr tuchar))
+                                                              (Etempvar _t'55 (tptr tuchar))
+                                                              (Etempvar _t'56 (tptr tuchar))
                                                               tlong) tulong))))
                                                     (Ssequence
                                                       (Sifthenelse (Etempvar _leftoverLit tulong)
@@ -54394,7 +54955,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                             Sbreak)
                                                           (Ssequence
                                                             (Ssequence
-                                                              (Sset _t'51
+                                                              (Sset _t'54
                                                                 (Evar _litPtr (tptr tuchar)))
                                                               (Scall None
                                                                 (Evar _ZSTD_safecopyDstBeforeSrc 
@@ -54405,12 +54966,12 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                    nil) tvoid
                                                                   cc_default))
                                                                 ((Etempvar _op (tptr tuchar)) ::
-                                                                 (Etempvar _t'51 (tptr tuchar)) ::
+                                                                 (Etempvar _t'54 (tptr tuchar)) ::
                                                                  (Etempvar _leftoverLit tulong) ::
                                                                  nil)))
                                                             (Ssequence
                                                               (Ssequence
-                                                                (Sset _t'50
+                                                                (Sset _t'53
                                                                   (Efield
                                                                     (Ederef
                                                                     (Ebinop Oadd
@@ -54449,7 +55010,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                     _litLength
                                                                     tulong)
                                                                   (Ebinop Osub
-                                                                    (Etempvar _t'50 tulong)
+                                                                    (Etempvar _t'53 tulong)
                                                                     (Etempvar _leftoverLit tulong)
                                                                     tulong)))
                                                               (Sset _op
@@ -54665,7 +55226,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                   (Ssequence
                                                     (Ssequence
                                                       (Ssequence
-                                                        (Sset _t'47
+                                                        (Sset _t'50
                                                           (Efield
                                                             (Ederef
                                                               (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54674,15 +55235,15 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                             tint))
                                                         (Sifthenelse 
                                                           (Ebinop Oeq
-                                                            (Etempvar _t'47 tint)
+                                                            (Etempvar _t'50 tint)
                                                             (Econst_int (Int.repr 2) tint)
                                                             tint)
                                                           (Ssequence
                                                             (Ssequence
-                                                              (Sset _t'48
+                                                              (Sset _t'51
                                                                 (Evar _litPtr (tptr tuchar)))
                                                               (Ssequence
-                                                                (Sset _t'49
+                                                                (Sset _t'52
                                                                   (Efield
                                                                     (Ederef
                                                                     (Ebinop Oadd
@@ -54720,8 +55281,8 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                    (Etempvar _oend (tptr tuchar)) ::
                                                                    (Ebinop Osub
                                                                     (Ebinop Oadd
-                                                                    (Etempvar _t'48 (tptr tuchar))
-                                                                    (Etempvar _t'49 tulong)
+                                                                    (Etempvar _t'51 (tptr tuchar))
+                                                                    (Etempvar _t'52 tulong)
                                                                     (tptr tuchar))
                                                                     (Econst_int (Int.repr 32) tint)
                                                                     (tptr tuchar)) ::
@@ -54929,7 +55490,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                         (tptr (Tstruct ___gp_seq_t noattr))))
                                                     (Ssequence
                                                       (Ssequence
-                                                        (Sset _t'43
+                                                        (Sset _t'46
                                                           (Efield
                                                             (Ederef
                                                               (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54938,11 +55499,11 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                             tint))
                                                         (Sifthenelse 
                                                           (Ebinop Oeq
-                                                            (Etempvar _t'43 tint)
+                                                            (Etempvar _t'46 tint)
                                                             (Econst_int (Int.repr 2) tint)
                                                             tint)
                                                           (Ssequence
-                                                            (Sset _t'44
+                                                            (Sset _t'47
                                                               (Efield
                                                                 (Ederef
                                                                   (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54950,10 +55511,10 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                 _litBufferEnd
                                                                 (tptr tuchar)))
                                                             (Ssequence
-                                                              (Sset _t'45
+                                                              (Sset _t'48
                                                                 (Evar _litPtr (tptr tuchar)))
                                                               (Ssequence
-                                                                (Sset _t'46
+                                                                (Sset _t'49
                                                                   (Efield
                                                                     (Ederef
                                                                     (Etempvar _sequence__2 (tptr (Tstruct ___gp_seq_t noattr)))
@@ -54965,11 +55526,11 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                     (Ebinop Olt
                                                                     (Ecast
                                                                     (Ebinop Osub
-                                                                    (Etempvar _t'44 (tptr tuchar))
-                                                                    (Etempvar _t'45 (tptr tuchar))
+                                                                    (Etempvar _t'47 (tptr tuchar))
+                                                                    (Etempvar _t'48 (tptr tuchar))
                                                                     tlong)
                                                                     tulong)
-                                                                    (Etempvar _t'46 tulong)
+                                                                    (Etempvar _t'49 tulong)
                                                                     tint)
                                                                     tbool)))))
                                                           (Sset _t'27
@@ -54977,7 +55538,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                       (Sifthenelse (Etempvar _t'27 tint)
                                                         (Ssequence
                                                           (Ssequence
-                                                            (Sset _t'41
+                                                            (Sset _t'44
                                                               (Efield
                                                                 (Ederef
                                                                   (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -54985,13 +55546,13 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                 _litBufferEnd
                                                                 (tptr tuchar)))
                                                             (Ssequence
-                                                              (Sset _t'42
+                                                              (Sset _t'45
                                                                 (Evar _litPtr (tptr tuchar)))
                                                               (Sset _leftoverLit__1
                                                                 (Ecast
                                                                   (Ebinop Osub
-                                                                    (Etempvar _t'41 (tptr tuchar))
-                                                                    (Etempvar _t'42 (tptr tuchar))
+                                                                    (Etempvar _t'44 (tptr tuchar))
+                                                                    (Etempvar _t'45 (tptr tuchar))
                                                                     tlong)
                                                                   tulong))))
                                                           (Ssequence
@@ -55044,7 +55605,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                   Sbreak)
                                                                 (Ssequence
                                                                   (Ssequence
-                                                                    (Sset _t'40
+                                                                    (Sset _t'43
                                                                     (Evar _litPtr (tptr tuchar)))
                                                                     (Scall None
                                                                     (Evar _ZSTD_safecopyDstBeforeSrc 
@@ -55056,12 +55617,12 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                     tvoid
                                                                     cc_default))
                                                                     ((Etempvar _op (tptr tuchar)) ::
-                                                                    (Etempvar _t'40 (tptr tuchar)) ::
+                                                                    (Etempvar _t'43 (tptr tuchar)) ::
                                                                     (Etempvar _leftoverLit__1 tulong) ::
                                                                     nil)))
                                                                   (Ssequence
                                                                     (Ssequence
-                                                                    (Sset _t'39
+                                                                    (Sset _t'42
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _sequence__2 (tptr (Tstruct ___gp_seq_t noattr)))
@@ -55076,7 +55637,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                     _litLength
                                                                     tulong)
                                                                     (Ebinop Osub
-                                                                    (Etempvar _t'39 tulong)
+                                                                    (Etempvar _t'42 tulong)
                                                                     (Etempvar _leftoverLit__1 tulong)
                                                                     tulong)))
                                                                     (Sset _op
@@ -55236,7 +55797,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                         (Ssequence
                                                           (Ssequence
                                                             (Ssequence
-                                                              (Sset _t'36
+                                                              (Sset _t'39
                                                                 (Efield
                                                                   (Ederef
                                                                     (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -55245,15 +55806,15 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                   tint))
                                                               (Sifthenelse 
                                                                 (Ebinop Oeq
-                                                                  (Etempvar _t'36 tint)
+                                                                  (Etempvar _t'39 tint)
                                                                   (Econst_int (Int.repr 2) tint)
                                                                   tint)
                                                                 (Ssequence
                                                                   (Ssequence
-                                                                    (Sset _t'37
+                                                                    (Sset _t'40
                                                                     (Evar _litPtr (tptr tuchar)))
                                                                     (Ssequence
-                                                                    (Sset _t'38
+                                                                    (Sset _t'41
                                                                     (Efield
                                                                     (Ederef
                                                                     (Etempvar _sequence__2 (tptr (Tstruct ___gp_seq_t noattr)))
@@ -55279,8 +55840,8 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                                     (Etempvar _oend (tptr tuchar)) ::
                                                                     (Ebinop Osub
                                                                     (Ebinop Oadd
-                                                                    (Etempvar _t'37 (tptr tuchar))
-                                                                    (Etempvar _t'38 tulong)
+                                                                    (Etempvar _t'40 (tptr tuchar))
+                                                                    (Etempvar _t'41 tulong)
                                                                     (tptr tuchar))
                                                                     (Econst_int (Int.repr 32) tint)
                                                                     (tptr tuchar)) ::
@@ -55364,7 +55925,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                       Sskip
                                                       Sbreak)
                                                     (Ssequence
-                                                      (Sset _t'35
+                                                      (Sset _t'38
                                                         (Ederef
                                                           (Ebinop Oadd
                                                             (Efield
@@ -55390,7 +55951,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                             (tptr tuint))
                                                           tuint)
                                                         (Ecast
-                                                          (Etempvar _t'35 tulong)
+                                                          (Etempvar _t'38 tulong)
                                                           tuint))))
                                                   (Sset _i__1
                                                     (Ebinop Oadd
@@ -55400,55 +55961,66 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                     Sskip)
                   (Ssequence
                     (Ssequence
-                      (Sset _t'32
+                      (Sset _t'35
                         (Efield
                           (Ederef
                             (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                             (Tstruct _ZSTD_DCtx_s noattr)) _litBufferLocation
                           tint))
-                      (Sifthenelse (Ebinop Oeq (Etempvar _t'32 tint)
+                      (Sifthenelse (Ebinop Oeq (Etempvar _t'35 tint)
                                      (Econst_int (Int.repr 2) tint) tint)
                         (Ssequence
                           (Ssequence
-                            (Sset _t'34 (Evar _litPtr (tptr tuchar)))
+                            (Sset _t'37 (Evar _litPtr (tptr tuchar)))
                             (Sset _lastLLSize
                               (Ecast
                                 (Ebinop Osub
                                   (Etempvar _litBufferEnd (tptr tuchar))
-                                  (Etempvar _t'34 (tptr tuchar)) tlong)
+                                  (Etempvar _t'37 (tptr tuchar)) tlong)
                                 tulong)))
                           (Ssequence
                             (Sloop
-                              (Sifthenelse (Ebinop Ogt
-                                             (Etempvar _lastLLSize tulong)
-                                             (Ecast
-                                               (Ebinop Osub
-                                                 (Etempvar _oend (tptr tuchar))
-                                                 (Etempvar _op (tptr tuchar))
-                                                 tlong) tulong) tint)
-                                (Ssequence
-                                  (Sloop Sskip Sbreak)
+                              (Ssequence
+                                (Sifthenelse (Ebinop Oeq
+                                               (Etempvar _oend (tptr tuchar))
+                                               (Etempvar _op (tptr tuchar))
+                                               tint)
+                                  (Sset _t'28
+                                    (Ecast (Econst_int (Int.repr 0) tint)
+                                      tlong))
+                                  (Sset _t'28
+                                    (Ecast
+                                      (Ebinop Osub
+                                        (Etempvar _oend (tptr tuchar))
+                                        (Etempvar _op (tptr tuchar)) tlong)
+                                      tlong)))
+                                (Sifthenelse (Ebinop Ogt
+                                               (Etempvar _lastLLSize tulong)
+                                               (Ecast (Etempvar _t'28 tlong)
+                                                 tulong) tint)
                                   (Ssequence
-                                    (Sloop
-                                      (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                        (Scall None
-                                          (Evar __force_has_format_string 
-                                          (Tfunction ((tptr tschar) :: nil)
-                                            tvoid
-                                            {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                          ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                           nil))
-                                        Sskip)
-                                      Sbreak)
+                                    (Sloop Sskip Sbreak)
                                     (Ssequence
-                                      (Sloop Sskip Sbreak)
+                                      (Sloop
+                                        (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                          (Scall None
+                                            (Evar __force_has_format_string 
+                                            (Tfunction ((tptr tschar) :: nil)
+                                              tvoid
+                                              {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                            ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                             nil))
+                                          Sskip)
+                                        Sbreak)
                                       (Ssequence
                                         (Sloop Sskip Sbreak)
-                                        (Sreturn (Some (Ecast
-                                                         (Eunop Oneg
-                                                           (Econst_int (Int.repr 70) tint)
-                                                           tint) tulong)))))))
-                                Sskip)
+                                        (Ssequence
+                                          (Sloop Sskip Sbreak)
+                                          (Sreturn (Some (Ecast
+                                                           (Eunop Oneg
+                                                             (Econst_int (Int.repr 70) tint)
+                                                             tint) tulong)))))))
+                                  Sskip))
                               Sbreak)
                             (Ssequence
                               (Sifthenelse (Ebinop One
@@ -55458,7 +56030,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                (tptr tvoid)) tint)
                                 (Ssequence
                                   (Ssequence
-                                    (Sset _t'33 (Evar _litPtr (tptr tuchar)))
+                                    (Sset _t'36 (Evar _litPtr (tptr tuchar)))
                                     (Scall None
                                       (Evar _memmove (Tfunction
                                                        ((tptr tvoid) ::
@@ -55467,7 +56039,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                        (tptr tvoid)
                                                        cc_default))
                                       ((Etempvar _op (tptr tuchar)) ::
-                                       (Etempvar _t'33 (tptr tuchar)) ::
+                                       (Etempvar _t'36 (tptr tuchar)) ::
                                        (Etempvar _lastLLSize tulong) :: nil)))
                                   (Sset _op
                                     (Ebinop Oadd (Etempvar _op (tptr tuchar))
@@ -55492,13 +56064,13 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                      (Econst_int (Int.repr 128) tint)
                                                      (Econst_int (Int.repr 10) tint)
                                                      tint) tint)
-                                      (Sset _t'28
+                                      (Sset _t'29
                                         (Ecast
                                           (Ebinop Oshl
                                             (Econst_int (Int.repr 1) tint)
                                             (Econst_int (Int.repr 16) tint)
                                             tint) tint))
-                                      (Sset _t'28
+                                      (Sset _t'29
                                         (Ecast
                                           (Ebinop Oshl
                                             (Econst_int (Int.repr 128) tint)
@@ -55506,9 +56078,9 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                             tint) tint)))
                                     (Sifthenelse (Ebinop Ogt
                                                    (Econst_int (Int.repr 64) tint)
-                                                   (Etempvar _t'28 tint)
+                                                   (Etempvar _t'29 tint)
                                                    tint)
-                                      (Sset _t'29
+                                      (Sset _t'30
                                         (Ecast
                                           (Econst_int (Int.repr 64) tint)
                                           tint))
@@ -55522,24 +56094,24 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                        (Econst_int (Int.repr 10) tint)
                                                        tint) tint)
                                         (Ssequence
-                                          (Sset _t'29
+                                          (Sset _t'30
                                             (Ecast
                                               (Ebinop Oshl
                                                 (Econst_int (Int.repr 1) tint)
                                                 (Econst_int (Int.repr 16) tint)
                                                 tint) tint))
-                                          (Sset _t'29
-                                            (Ecast (Etempvar _t'29 tint)
+                                          (Sset _t'30
+                                            (Ecast (Etempvar _t'30 tint)
                                               tint)))
                                         (Ssequence
-                                          (Sset _t'29
+                                          (Sset _t'30
                                             (Ecast
                                               (Ebinop Oshl
                                                 (Econst_int (Int.repr 128) tint)
                                                 (Econst_int (Int.repr 10) tint)
                                                 tint) tint))
-                                          (Sset _t'29
-                                            (Ecast (Etempvar _t'29 tint)
+                                          (Sset _t'30
+                                            (Ecast (Etempvar _t'30 tint)
                                               tint))))))
                                   (Sset _litBufferEnd
                                     (Ebinop Oadd
@@ -55549,49 +56121,60 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                           (Tstruct _ZSTD_DCtx_s noattr))
                                         _litExtraBuffer
                                         (tarray tuchar 65568))
-                                      (Etempvar _t'29 tint) (tptr tuchar))))))))
+                                      (Etempvar _t'30 tint) (tptr tuchar))))))))
                         Sskip))
                     (Ssequence
                       (Ssequence
                         (Ssequence
-                          (Sset _t'31 (Evar _litPtr (tptr tuchar)))
+                          (Sset _t'34 (Evar _litPtr (tptr tuchar)))
                           (Sset _lastLLSize__1
                             (Ecast
                               (Ebinop Osub
                                 (Etempvar _litBufferEnd (tptr tuchar))
-                                (Etempvar _t'31 (tptr tuchar)) tlong) tulong)))
+                                (Etempvar _t'34 (tptr tuchar)) tlong) tulong)))
                         (Ssequence
                           (Sloop
-                            (Sifthenelse (Ebinop Ogt
-                                           (Etempvar _lastLLSize__1 tulong)
-                                           (Ecast
-                                             (Ebinop Osub
-                                               (Etempvar _oend (tptr tuchar))
-                                               (Etempvar _op (tptr tuchar))
-                                               tlong) tulong) tint)
-                              (Ssequence
-                                (Sloop Sskip Sbreak)
+                            (Ssequence
+                              (Sifthenelse (Ebinop Oeq
+                                             (Etempvar _oend (tptr tuchar))
+                                             (Etempvar _op (tptr tuchar))
+                                             tint)
+                                (Sset _t'31
+                                  (Ecast (Econst_int (Int.repr 0) tint)
+                                    tlong))
+                                (Sset _t'31
+                                  (Ecast
+                                    (Ebinop Osub
+                                      (Etempvar _oend (tptr tuchar))
+                                      (Etempvar _op (tptr tuchar)) tlong)
+                                    tlong)))
+                              (Sifthenelse (Ebinop Ogt
+                                             (Etempvar _lastLLSize__1 tulong)
+                                             (Ecast (Etempvar _t'31 tlong)
+                                               tulong) tint)
                                 (Ssequence
-                                  (Sloop
-                                    (Sifthenelse (Econst_int (Int.repr 0) tint)
-                                      (Scall None
-                                        (Evar __force_has_format_string 
-                                        (Tfunction ((tptr tschar) :: nil)
-                                          tvoid
-                                          {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
-                                        ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
-                                         nil))
-                                      Sskip)
-                                    Sbreak)
+                                  (Sloop Sskip Sbreak)
                                   (Ssequence
-                                    (Sloop Sskip Sbreak)
+                                    (Sloop
+                                      (Sifthenelse (Econst_int (Int.repr 0) tint)
+                                        (Scall None
+                                          (Evar __force_has_format_string 
+                                          (Tfunction ((tptr tschar) :: nil)
+                                            tvoid
+                                            {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
+                                          ((Evar ___stringlit_zstd_37 (tarray tschar 1)) ::
+                                           nil))
+                                        Sskip)
+                                      Sbreak)
                                     (Ssequence
                                       (Sloop Sskip Sbreak)
-                                      (Sreturn (Some (Ecast
-                                                       (Eunop Oneg
-                                                         (Econst_int (Int.repr 70) tint)
-                                                         tint) tulong)))))))
-                              Sskip)
+                                      (Ssequence
+                                        (Sloop Sskip Sbreak)
+                                        (Sreturn (Some (Ecast
+                                                         (Eunop Oneg
+                                                           (Econst_int (Int.repr 70) tint)
+                                                           tint) tulong)))))))
+                                Sskip))
                             Sbreak)
                           (Sifthenelse (Ebinop One
                                          (Etempvar _op (tptr tuchar))
@@ -55600,7 +56183,7 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                            (tptr tvoid)) tint)
                             (Ssequence
                               (Ssequence
-                                (Sset _t'30 (Evar _litPtr (tptr tuchar)))
+                                (Sset _t'33 (Evar _litPtr (tptr tuchar)))
                                 (Scall None
                                   (Evar _memmove (Tfunction
                                                    ((tptr tvoid) ::
@@ -55608,18 +56191,24 @@ Definition f_ZSTD_decompressSequencesLong_body := {|
                                                     nil) (tptr tvoid)
                                                    cc_default))
                                   ((Etempvar _op (tptr tuchar)) ::
-                                   (Etempvar _t'30 (tptr tuchar)) ::
+                                   (Etempvar _t'33 (tptr tuchar)) ::
                                    (Etempvar _lastLLSize__1 tulong) :: nil)))
                               (Sset _op
                                 (Ebinop Oadd (Etempvar _op (tptr tuchar))
                                   (Etempvar _lastLLSize__1 tulong)
                                   (tptr tuchar))))
                             Sskip)))
-                      (Sreturn (Some (Ecast
-                                       (Ebinop Osub
-                                         (Etempvar _op (tptr tuchar))
-                                         (Etempvar _ostart (tptr tuchar))
-                                         tlong) tulong))))))))))))))
+                      (Ssequence
+                        (Sifthenelse (Ebinop Oeq (Etempvar _op (tptr tuchar))
+                                       (Etempvar _ostart (tptr tuchar)) tint)
+                          (Sset _t'32
+                            (Ecast (Econst_int (Int.repr 0) tint) tlong))
+                          (Sset _t'32
+                            (Ecast
+                              (Ebinop Osub (Etempvar _op (tptr tuchar))
+                                (Etempvar _ostart (tptr tuchar)) tlong)
+                              tlong)))
+                        (Sreturn (Some (Ecast (Etempvar _t'32 tlong) tulong)))))))))))))))
 |}.
 
 Definition f_ZSTD_decompressSequencesLong_default := {|
@@ -56507,24 +57096,24 @@ Definition f_ZSTD_checkContinuity := {|
   fn_params := ((_dctx, (tptr (Tstruct _ZSTD_DCtx_s noattr))) ::
                 (_dst, (tptr tvoid)) :: (_dstSize, tulong) :: nil);
   fn_vars := nil;
-  fn_temps := ((_t'2, tint) :: (_t'1, tlong) :: (_t'8, (tptr tvoid)) ::
-               (_t'7, tint) :: (_t'6, (tptr tvoid)) ::
-               (_t'5, (tptr tvoid)) :: (_t'4, (tptr tvoid)) ::
-               (_t'3, (tptr tvoid)) :: nil);
+  fn_temps := ((_t'2, tint) :: (_t'1, tlong) :: (_t'9, (tptr tvoid)) ::
+               (_t'8, tint) :: (_t'7, (tptr tvoid)) ::
+               (_t'6, (tptr tvoid)) :: (_t'5, (tptr tvoid)) ::
+               (_t'4, (tptr tvoid)) :: (_t'3, (tptr tvoid)) :: nil);
   fn_body :=
 (Ssequence
   (Sifthenelse (Ebinop Ogt (Etempvar _dstSize tulong)
                  (Econst_int (Int.repr 0) tint) tint)
     (Ssequence
-      (Sset _t'7
+      (Sset _t'8
         (Efield
           (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
             (Tstruct _ZSTD_DCtx_s noattr)) _gpDictCopy tint))
-      (Sifthenelse (Etempvar _t'7 tint)
+      (Sifthenelse (Etempvar _t'8 tint)
         (Sset _t'2 (Ecast (Econst_int (Int.repr 1) tint) tbool))
         (Ssequence
           (Ssequence
-            (Sset _t'8
+            (Sset _t'9
               (Efield
                 (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                   (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd
@@ -56532,13 +57121,13 @@ Definition f_ZSTD_checkContinuity := {|
             (Sset _t'2
               (Ecast
                 (Ebinop One (Etempvar _dst (tptr tvoid))
-                  (Etempvar _t'8 (tptr tvoid)) tint) tbool)))
+                  (Etempvar _t'9 (tptr tvoid)) tint) tbool)))
           (Sset _t'2 (Ecast (Etempvar _t'2 tint) tbool)))))
     (Sset _t'2 (Econst_int (Int.repr 0) tint)))
   (Sifthenelse (Etempvar _t'2 tint)
     (Ssequence
       (Ssequence
-        (Sset _t'6
+        (Sset _t'7
           (Efield
             (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
               (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd (tptr tvoid)))
@@ -56546,7 +57135,7 @@ Definition f_ZSTD_checkContinuity := {|
           (Efield
             (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
               (Tstruct _ZSTD_DCtx_s noattr)) _dictEnd (tptr tvoid))
-          (Etempvar _t'6 (tptr tvoid))))
+          (Etempvar _t'7 (tptr tvoid))))
       (Ssequence
         (Ssequence
           (Ssequence
@@ -56555,30 +57144,38 @@ Definition f_ZSTD_checkContinuity := {|
                 (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
                   (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd
                 (tptr tvoid)))
-            (Sifthenelse (Ebinop Oeq (Etempvar _t'3 (tptr tvoid))
-                           (Ecast (Econst_int (Int.repr 0) tint)
-                             (tptr tvoid)) tint)
-              (Sset _t'1 (Ecast (Econst_int (Int.repr 0) tint) tlong))
-              (Ssequence
-                (Sset _t'4
-                  (Efield
-                    (Ederef
-                      (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                      (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd
-                    (tptr tvoid)))
+            (Ssequence
+              (Sset _t'4
+                (Efield
+                  (Ederef
+                    (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                    (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart (tptr tvoid)))
+              (Sifthenelse (Ebinop Oeq
+                             (Ecast (Etempvar _t'3 (tptr tvoid))
+                               (tptr tschar))
+                             (Ecast (Etempvar _t'4 (tptr tvoid))
+                               (tptr tschar)) tint)
+                (Sset _t'1 (Ecast (Econst_int (Int.repr 0) tint) tlong))
                 (Ssequence
                   (Sset _t'5
                     (Efield
                       (Ederef
                         (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
-                        (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart
+                        (Tstruct _ZSTD_DCtx_s noattr)) _previousDstEnd
                       (tptr tvoid)))
-                  (Sset _t'1
-                    (Ecast
-                      (Ebinop Osub
-                        (Ecast (Etempvar _t'4 (tptr tvoid)) (tptr tschar))
-                        (Ecast (Etempvar _t'5 (tptr tvoid)) (tptr tschar))
-                        tlong) tlong))))))
+                  (Ssequence
+                    (Sset _t'6
+                      (Efield
+                        (Ederef
+                          (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
+                          (Tstruct _ZSTD_DCtx_s noattr)) _prefixStart
+                        (tptr tvoid)))
+                    (Sset _t'1
+                      (Ecast
+                        (Ebinop Osub
+                          (Ecast (Etempvar _t'5 (tptr tvoid)) (tptr tschar))
+                          (Ecast (Etempvar _t'6 (tptr tvoid)) (tptr tschar))
+                          tlong) tlong)))))))
           (Sassign
             (Efield
               (Ederef (Etempvar _dctx (tptr (Tstruct _ZSTD_DCtx_s noattr)))
@@ -56853,7 +57450,6 @@ Definition composites : list composite_definition :=
     Member_plain _entropy (Tstruct ___gp_ZSTD_entropyDTables_t noattr) ::
     Member_plain _workspace (tarray tuint 640) ::
     Member_plain _previousDstEnd (tptr tvoid) ::
-    Member_plain _gpDictCopy tint ::
     Member_plain _prefixStart (tptr tvoid) ::
     Member_plain _virtualStart (tptr tvoid) ::
     Member_plain _dictEnd (tptr tvoid) :: Member_plain _expected tulong ::
@@ -56871,6 +57467,7 @@ Definition composites : list composite_definition :=
     Member_plain _litSize tulong :: Member_plain _rleSize tulong ::
     Member_plain _staticSize tulong ::
     Member_plain _isFrameDecompression tint ::
+    Member_plain _gpDictCopy tint ::
     Member_plain _ddictLocal (tptr (Tstruct _ZSTD_DDict_s noattr)) ::
     Member_plain _ddict (tptr (Tstruct _ZSTD_DDict_s noattr)) ::
     Member_plain _dictID tuint :: Member_plain _ddictIsCold tint ::
@@ -56893,7 +57490,8 @@ Definition composites : list composite_definition :=
     Member_plain _litBufferLocation tint ::
     Member_plain _litExtraBuffer (tarray tuchar 65568) ::
     Member_plain _headerBuffer (tarray tuchar 18) ::
-    Member_plain _oversizedDuration tulong :: nil)
+    Member_plain _oversizedDuration tulong ::
+    Member_plain _traceCtx tulong :: nil)
    noattr ::
  Composite _ZSTD_DDict_s Struct
    (Member_plain _dictBuffer (tptr tvoid) ::
@@ -57526,8 +58124,8 @@ Definition global_definitions : list (ident * globdef fundef type) :=
  (_ZSTD_copyRawBlock, Gfun(Internal f_ZSTD_copyRawBlock)) ::
  (_ZSTD_setRleBlock, Gfun(Internal f_ZSTD_setRleBlock)) ::
  (_ZSTD_DCtx_trace_end, Gfun(Internal f_ZSTD_DCtx_trace_end)) ::
+ (_ZSTD_gpRangesMeet, Gfun(Internal f_ZSTD_gpRangesMeet)) ::
  (_ZSTD_decompressFrame, Gfun(Internal f_ZSTD_decompressFrame)) ::
- (_ZSTD_emptyBuffer, Gvar v_ZSTD_emptyBuffer) ::
  (_ZSTD_decompressMultiFrame, Gfun(Internal f_ZSTD_decompressMultiFrame)) ::
  (_ZSTD_decompress_usingDict, Gfun(Internal f_ZSTD_decompress_usingDict)) ::
  (_ZSTD_getDDict, Gfun(Internal f_ZSTD_getDDict)) ::
@@ -57636,9 +58234,10 @@ Definition public_idents : list ident :=
  _ZSTD_estimateDStreamSize_fromFrame :: _ZSTD_estimateDStreamSize ::
  _ZSTD_decodingBufferSize_min :: _ZSTD_sizeof_DStream :: _ZSTD_DCtx_reset ::
  _ZSTD_DCtx_setParameter :: _ZSTD_DCtx_getParameter ::
- _ZSTD_DCtx_setFormat :: _ZSTD_DCtx_setMaxWindowSize ::
- _ZSTD_DCtx_refDDict :: _ZSTD_resetDStream :: _ZSTD_initDStream_usingDDict ::
- _ZSTD_initDStream :: _ZSTD_initDStream_usingDict :: _ZSTD_DCtx_refPrefix ::
+ _ZSTD_dParam_getBoundsP :: _ZSTD_DCtx_setFormat ::
+ _ZSTD_DCtx_setMaxWindowSize :: _ZSTD_DCtx_refDDict :: _ZSTD_resetDStream ::
+ _ZSTD_initDStream_usingDDict :: _ZSTD_initDStream ::
+ _ZSTD_initDStream_usingDict :: _ZSTD_DCtx_refPrefix ::
  _ZSTD_DCtx_refPrefix_advanced :: _ZSTD_DCtx_loadDictionary ::
  _ZSTD_DCtx_loadDictionary_byReference ::
  _ZSTD_DCtx_loadDictionary_advanced :: _ZSTD_DStreamOutSize ::

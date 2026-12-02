@@ -25,6 +25,7 @@
 #include "../common/zstd_internal.h"
 #include "zstd_decompress_internal.h"   /* ZSTD_DCtx */
 #include "zstd_decompress_block.h"
+#define GP_DIFF(a, b) ((a) == (b) ? 0 : (a) - (b))   /* genproof: a - b, with NULL - NULL as compiled code gives it */
 #ifndef GP_DST_NEAR_TOP   /* genproof: the address-range test, see ZSTD_decompressBlock_internal */
 #define GP_DST_NEAR_TOP(dst) (MEM_64bits() && sizeof(size_t) == sizeof(void*) && (size_t)(-1) - (size_t)(dst) < (size_t)(1 << 20))
 #endif
@@ -95,8 +96,8 @@ static void ZSTD_allocateLiteralsBuffer(ZSTD_DCtx* dctx, void* const dst, const 
          */
         dctx->litBuffer = (BYTE*)dst + blockSizeMax + WILDCOPY_OVERLENGTH;
         dctx->litBufferEnd = dctx->litBuffer + litSize;
+        ZSTD_memset(dctx->litBufferEnd, 0, WILDCOPY_OVERLENGTH);   /* genproof: the slack the literal copies over-read is written */
         dctx->litBufferLocation = ZSTD_in_dst;
-        ZSTD_memset(dctx->litBufferEnd, 0, WILDCOPY_OVERLENGTH);   /* genproof: the slack the literal copies over-read is written (patch item 19) */
     } else if (litSize <= ZSTD_LITBUFFEREXTRASIZE) {
         /* Literals fit entirely within the extra buffer, put them there to avoid
          * having to split the literals.
@@ -117,7 +118,7 @@ static void ZSTD_allocateLiteralsBuffer(ZSTD_DCtx* dctx, void* const dst, const 
             /* won't fit in litExtraBuffer, so it will be split between end of dst and extra buffer */
             dctx->litBuffer = (BYTE*)dst + expectedWriteSize - litSize + ZSTD_LITBUFFEREXTRASIZE - WILDCOPY_OVERLENGTH;
             dctx->litBufferEnd = dctx->litBuffer + litSize - ZSTD_LITBUFFEREXTRASIZE;
-            ZSTD_memset(dctx->litBufferEnd, 0, WILDCOPY_OVERLENGTH);   /* genproof: the slack the literal copies over-read is written (patch item 19) */
+            ZSTD_memset(dctx->litBufferEnd, 0, WILDCOPY_OVERLENGTH);   /* genproof: the slack the literal copies over-read is written */
         } else {
             /* initially this will be stored entirely in dst during huffman decoding, it will partially be shifted to litExtraBuffer after */
             dctx->litBuffer = (BYTE*)dst + expectedWriteSize - litSize;
@@ -236,9 +237,9 @@ static size_t ZSTD_decodeLiteralsBlock(ZSTD_DCtx* dctx,
                 if (dctx->litBufferLocation == ZSTD_split)
                 {
                     assert(litSize > ZSTD_LITBUFFEREXTRASIZE);
-                    if (!HUF_isError(hufSuccess))   /* genproof: the copy only after a successful decode (patch item 18) */
+                    if (!HUF_isError(hufSuccess))   /* genproof: the copy only after a successful decode */
                         ZSTD_memcpy(dctx->litExtraBuffer, dctx->litBufferEnd - ZSTD_LITBUFFEREXTRASIZE, ZSTD_LITBUFFEREXTRASIZE);
-                    if (!HUF_isError(hufSuccess))   /* genproof: the shift only after a successful decode (patch item 20) */
+                    if (!HUF_isError(hufSuccess))   /* genproof: the shift only after a successful decode */
                         ZSTD_memmove(dctx->litBuffer + ZSTD_LITBUFFEREXTRASIZE - WILDCOPY_OVERLENGTH, dctx->litBuffer, litSize - ZSTD_LITBUFFEREXTRASIZE);
                     dctx->litBuffer += ZSTD_LITBUFFEREXTRASIZE - WILDCOPY_OVERLENGTH;
                     dctx->litBufferEnd -= WILDCOPY_OVERLENGTH;
@@ -859,6 +860,10 @@ ZSTD_safecopy(BYTE* op, const BYTE* const oend_w, BYTE const* ip, size_t length,
     BYTE* const oend = op + length;
     /* genproof: was `ptrdiff_t const diff = op - ip;` up front (and an assert on it): op and ip are
      * different objects unless ovtype == ZSTD_overlap_src_before_dst */
+#if DEBUGLEVEL >= 1
+    assert((ovtype == ZSTD_no_overlap && (op - ip <= -8 || op - ip >= 8 || op >= oend_w)) ||
+           (ovtype == ZSTD_overlap_src_before_dst && op - ip >= 0));
+#endif
 
     if (length < 8) {
         /* Handle short lengths. */
@@ -868,6 +873,9 @@ ZSTD_safecopy(BYTE* op, const BYTE* const oend_w, BYTE const* ip, size_t length,
     if (ovtype == ZSTD_overlap_src_before_dst) {
         /* Copy 8 bytes and ensure the offset >= 8 when there can be overlap. */
         assert(length >= 8);
+#if DEBUGLEVEL >= 1
+        assert(op - ip > 0);
+#endif
         ZSTD_overlapCopy8(&op, &ip, (size_t)(op - ip));  /* genproof: was (size_t)diff */
         length -= 8;
         assert(op - ip >= 8);
@@ -1705,7 +1713,7 @@ ZSTD_decompressSequences_bodySplitLitBuffer( ZSTD_DCtx* dctx,
         /* split hasn't been reached yet, first get dst then copy litExtraBuffer */
         size_t const lastLLSize = (size_t)(litBufferEnd - litPtr);
         DEBUGLOG(6, "copy last literals from segment : %u", (U32)lastLLSize);
-        RETURN_ERROR_IF(lastLLSize > (size_t)(oend - op), dstSize_tooSmall, "");
+        RETURN_ERROR_IF(lastLLSize > (size_t)GP_DIFF(oend, op), dstSize_tooSmall, "");
         if (op != NULL) {
             ZSTD_memmove(op, litPtr, lastLLSize);
             op += lastLLSize;
@@ -1717,14 +1725,14 @@ ZSTD_decompressSequences_bodySplitLitBuffer( ZSTD_DCtx* dctx,
     /* copy last literals from internal buffer */
     {   size_t const lastLLSize = (size_t)(litBufferEnd - litPtr);
         DEBUGLOG(6, "copy last literals from internal buffer : %u", (U32)lastLLSize);
-        RETURN_ERROR_IF(lastLLSize > (size_t)(oend-op), dstSize_tooSmall, "");
+        RETURN_ERROR_IF(lastLLSize > (size_t)GP_DIFF(oend, op), dstSize_tooSmall, "");
         if (op != NULL) {
             ZSTD_memcpy(op, litPtr, lastLLSize);
             op += lastLLSize;
     }   }
 
     DEBUGLOG(6, "decoded block of size %u bytes", (U32)(op - ostart));
-    return (size_t)(op - ostart);
+    return (size_t)GP_DIFF(op, ostart);
 }
 
 FORCE_INLINE_TEMPLATE size_t
@@ -1796,14 +1804,14 @@ ZSTD_decompressSequences_body(ZSTD_DCtx* dctx,
     /* last literal segment */
     {   size_t const lastLLSize = (size_t)(litEnd - litPtr);
         DEBUGLOG(6, "copy last literals : %u", (U32)lastLLSize);
-        RETURN_ERROR_IF(lastLLSize > (size_t)(oend-op), dstSize_tooSmall, "");
+        RETURN_ERROR_IF(lastLLSize > (size_t)GP_DIFF(oend, op), dstSize_tooSmall, "");
         if (op != NULL) {
             ZSTD_memcpy(op, litPtr, lastLLSize);
             op += lastLLSize;
     }   }
 
     DEBUGLOG(6, "decoded block of size %u bytes", (U32)(op - ostart));
-    return (size_t)(op - ostart);
+    return (size_t)GP_DIFF(op, ostart);
 }
 
 static size_t
@@ -1990,7 +1998,7 @@ ZSTD_decompressSequencesLong_body(
     if (dctx->litBufferLocation == ZSTD_split) { /* first deplete literal buffer in dst, then copy litExtraBuffer */
         size_t const lastLLSize = (size_t)(litBufferEnd - litPtr);
         assert(litBufferEnd >= litPtr);
-        RETURN_ERROR_IF(lastLLSize > (size_t)(oend - op), dstSize_tooSmall, "");
+        RETURN_ERROR_IF(lastLLSize > (size_t)GP_DIFF(oend, op), dstSize_tooSmall, "");
         if (op != NULL) {
             ZSTD_memmove(op, litPtr, lastLLSize);
             op += lastLLSize;
@@ -2000,14 +2008,14 @@ ZSTD_decompressSequencesLong_body(
     }
     {   size_t const lastLLSize = (size_t)(litBufferEnd - litPtr);
         assert(litBufferEnd >= litPtr);
-        RETURN_ERROR_IF(lastLLSize > (size_t)(oend-op), dstSize_tooSmall, "");
+        RETURN_ERROR_IF(lastLLSize > (size_t)GP_DIFF(oend, op), dstSize_tooSmall, "");
         if (op != NULL) {
             ZSTD_memmove(op, litPtr, lastLLSize);
             op += lastLLSize;
         }
     }
 
-    return (size_t)(op - ostart);
+    return (size_t)GP_DIFF(op, ostart);
 }
 
 static size_t
@@ -2306,9 +2314,9 @@ ZSTD_decompressBlock_internal(ZSTD_DCtx* dctx,
 ZSTD_ALLOW_POINTER_OVERFLOW_ATTR
 void ZSTD_checkContinuity(ZSTD_DCtx* dctx, const void* dst, size_t dstSize)
 {
-    if (dstSize > 0 && (dctx->gpDictCopy || dst != dctx->previousDstEnd)) {   /* not contiguous */   /* genproof: was (dst != dctx->previousDstEnd) && dstSize > 0 (gpDictCopy: never contiguous with zstd's copy; dstSize first: dst may be one past the end of the output when a frame filled it, and previousDstEnd in another object, a 0-byte copied dictionary) */
+    if (dstSize > 0 && (dctx->gpDictCopy || dst != dctx->previousDstEnd)) {   /* not contiguous */   /* genproof: was the other way round */
         dctx->dictEnd = dctx->previousDstEnd;
-        dctx->virtualStart = (const char*)dst - (dctx->previousDstEnd == NULL ? 0 : ((const char*)(dctx->previousDstEnd) - (const char*)(dctx->prefixStart)));  /* genproof: was dst - (previousDstEnd - prefixStart): NULL - NULL on the first call */
+        dctx->virtualStart = (const char*)dst - ((const char*)(dctx->previousDstEnd) == (const char*)(dctx->prefixStart) ? 0 : ((const char*)(dctx->previousDstEnd) - (const char*)(dctx->prefixStart)));  /* genproof: was dst - (previousDstEnd - prefixStart): NULL - NULL on the first call */
         dctx->prefixStart = dst;
         dctx->previousDstEnd = dst;
         dctx->gpDictCopy = 0;   /* genproof */

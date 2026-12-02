@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# genproof VST layer of the zstd decoder patch (run at the tree root after zstdpatch.py; patch/GENPROOF-PATCH.md).
+# genproof VST layer of the zstd decoder patch (run at the tree root after zstdpatch.py).
 # VST has no rule for assigning a struct ("Verifiable C does not support assignment to variables of struct or
 # union type"), and clightgen without -fstruct-passing rejects struct parameters and returns.  So:
 #   - every struct copy becomes a field-by-field copy (one small helper per type);
@@ -7,9 +7,10 @@
 #     ZSTD_execSequence*) takes a field-by-field local copy first, so by-value semantics are kept;
 #   - every struct return becomes an out-pointer;
 #   - public functions with a struct parameter or return (ZSTD_createDCtx_advanced, ZSTD_createDStream_advanced,
-#     ZSTD_createDDict_advanced, ZSTD_dParam_getBounds) keep their API on top of a pointer version, and are left
-#     out when GP_NO_STRUCT_API is defined (genproof.conf); so are the by-value allocation helpers, which the
-#     compressor still uses;
+#     ZSTD_createDDict_advanced, ZSTD_dParam_getBounds) cannot be in the clightgen unit: each is one forwarding call to a
+#     pointer version, in lib/decompress/zstd_decompress_byvalue.c, which patch/decoder.c does not include.  Nothing proved
+#     calls them.  The by-value allocation helpers, which the compressor still uses, are left out when GP_NO_STRUCT_API is
+#     defined;
 #   - MEM_write64 as byte stores and BIT_initDStream's switch on an unsigned (below: VST cannot give the bytes of
 #     a stored U64, and its switch rule takes only an int scrutinee).
 # Only what VST needs: edits in functions that no law reaches (Spec_dead) are left out, except where clightgen
@@ -128,14 +129,6 @@ new_sig = ('ZSTD_DDict* ZSTD_createDDict_advancedP(const void* dict, size_t dict
 s = rep(s, old_sig, new_sig)
 s = rep(s, '        ddict->cMem = customMem;\n',
         '        ZSTD_customMem_copy(&ddict->cMem, customMem);   /* genproof: was ddict->cMem = customMem */\n')
-s = rep(s, '/*! ZSTD_createDDict() :\n',
-        '#ifndef GP_NO_STRUCT_API   /* genproof: a struct parameter; the decoder calls ZSTD_createDDict_advancedP */\n'
-        'ZSTD_DDict* ZSTD_createDDict_advanced(const void* dict, size_t dictSize,\n'
-        '                                      ZSTD_dictLoadMethod_e dictLoadMethod,\n'
-        '                                      ZSTD_dictContentType_e dictContentType,\n'
-        '                                      ZSTD_customMem customMem)\n{\n'
-        '    return ZSTD_createDDict_advancedP(dict, dictSize, dictLoadMethod, dictContentType, &customMem);\n}\n#endif\n\n'
-        '/*! ZSTD_createDDict() :\n')
 s = resub(s, r'return ZSTD_createDDict_advanced\((dict\w*), dictSize, (ZSTD_dlm_by\w+), ZSTD_dct_auto, allocator\);',
           r'return ZSTD_createDDict_advancedP(\1, dictSize, \2, ZSTD_dct_auto, &allocator);   /* genproof: by pointer */', 2)
 s = rep(s, '    {   ZSTD_customMem const cMem = ddict->cMem;\n',
@@ -166,12 +159,8 @@ s = rep(s, '    if ((!customMem.customAlloc) ^ (!customMem.customFree)) return N
 s = rep(s, '        dctx->customMem = customMem;\n',
         '        ZSTD_customMem_copy(&dctx->customMem, customMem);   /* genproof: was dctx->customMem = customMem */\n')
 s = rep(s, 'ZSTD_createDCtx_internal(ZSTD_defaultCMem)', 'ZSTD_createDCtx_internal(&ZSTD_defaultCMem)', 3)
-s = rep(s, 'ZSTD_DCtx* ZSTD_createDCtx_advanced(ZSTD_customMem customMem)\n{\n    return ZSTD_createDCtx_internal(customMem);\n}\n',
-        '#ifndef GP_NO_STRUCT_API   /* genproof: a struct parameter */\n'
-        'ZSTD_DCtx* ZSTD_createDCtx_advanced(ZSTD_customMem customMem)\n{\n    return ZSTD_createDCtx_internal(&customMem);\n}\n#endif\n')
-s = rep(s, 'ZSTD_DStream* ZSTD_createDStream_advanced(ZSTD_customMem customMem)\n{\n    return ZSTD_createDCtx_internal(customMem);\n}\n',
-        '#ifndef GP_NO_STRUCT_API   /* genproof: a struct parameter */\n'
-        'ZSTD_DStream* ZSTD_createDStream_advanced(ZSTD_customMem customMem)\n{\n    return ZSTD_createDCtx_internal(&customMem);\n}\n#endif\n')
+s = rep(s, 'ZSTD_DCtx* ZSTD_createDCtx_advanced(ZSTD_customMem customMem)\n{\n    return ZSTD_createDCtx_internal(customMem);\n}\n\n', '')
+s = rep(s, 'ZSTD_DStream* ZSTD_createDStream_advanced(ZSTD_customMem customMem)\n{\n    return ZSTD_createDCtx_internal(customMem);\n}\n\n', '')
 s = rep(s, '    {   ZSTD_customMem const cMem = dctx->customMem;\n',
         '    {   ZSTD_customMem cMem;\n        ZSTD_customMem_copy(&cMem, &dctx->customMem);   /* genproof: was ZSTD_customMem const cMem = dctx->customMem */\n')
 s = rep(s, 'ZSTD_freeDDictHashSet(dctx->ddictSet, cMem);', 'ZSTD_freeDDictHashSet(dctx->ddictSet, &cMem);')
@@ -209,18 +198,15 @@ a = s.index('ZSTD_bounds ZSTD_dParam_getBounds(ZSTD_dParameter dParam)\n{')
 b = s.index('/* ZSTD_dParam_withinBounds:')
 f = s[a:b]
 f = rep(f, 'ZSTD_bounds ZSTD_dParam_getBounds(ZSTD_dParameter dParam)\n{\n    ZSTD_bounds bounds = { 0, 0, 0 };\n',
-        'static void ZSTD_dParam_getBoundsP(ZSTD_bounds* bounds, ZSTD_dParameter dParam)   /* genproof: out-pointer, was a struct return */\n{\n'
+        'void ZSTD_dParam_getBoundsP(ZSTD_bounds* bounds, ZSTD_dParameter dParam)   /* genproof: out-pointer, was a struct return */\n{\n'
         '    bounds->error = 0; bounds->lowerBound = 0; bounds->upperBound = 0;\n')
 f = rep(f, 'bounds.', 'bounds->', 15)
 f = rep(f, 'return bounds;', 'return;', 8)
 f = rep(f, '        default:;\n', '        default: break;   /* genproof: was `default:;` (VST\'s switch rule) */\n')
-f += ('#ifndef GP_NO_STRUCT_API   /* genproof: a struct return */\n'
-      'ZSTD_bounds ZSTD_dParam_getBounds(ZSTD_dParameter dParam)\n{\n'
-      '    ZSTD_bounds bounds;\n    ZSTD_dParam_getBoundsP(&bounds, dParam);\n    return bounds;\n}\n#endif\n\n')
 s = s[:a] + f + s[b:]
 s = rep(s, '/* ZSTD_DCtx_setMaxWindowSize() :\n',
         '/* genproof: the out-pointer version of ZSTD_dParam_getBounds, defined below */\n'
-        'static void ZSTD_dParam_getBoundsP(ZSTD_bounds* bounds, ZSTD_dParameter dParam);\n\n'
+        'void ZSTD_dParam_getBoundsP(ZSTD_bounds* bounds, ZSTD_dParameter dParam);\n\n'
         '/* ZSTD_DCtx_setMaxWindowSize() :\n')
 s = resub(s, r'ZSTD_bounds const bounds = ZSTD_dParam_getBounds\(([^;]*)\);',
           r'ZSTD_bounds bounds; ZSTD_dParam_getBoundsP(&bounds, \1);   /* genproof: out-pointer */', 2)
@@ -331,7 +317,7 @@ s = rep(s, '                    ZSTD_memcpy(DTable + i + 6, &DEltX2, sizeof(DElt
         '        }\n')
 # The X2 fills (HUF_fillDTableX2ForWeight cases 4, 8, default; the skip fill of HUF_fillDTableX2Level2) build two
 # cells in a U64 and copy its 8 bytes; VST cannot read the bytes (or the U16/BYTE fields) back from a stored U64
-# (found while proving).  The same bytes, as two U32 copies of the cell: the U64 is the
+# The same bytes, as two U32 copies of the cell: the U64 is the
 # cell twice (HUF_buildDEltX2U64: DElt + (DElt << 32)), so cells j and j + 1 get the U32 on either endianness.
 s = rep(s, 'U64 const DEltX2 = HUF_buildDEltX2U64(', 'U32 const DElt2 = HUF_buildDEltX2U32(', 4)
 s = resub(s, r'ZSTD_memcpy\(([^,;]+), &DEltX2, sizeof\(DEltX2\)\);',
@@ -389,43 +375,6 @@ s = rep(s, '        switch(srcSize)\n',
         '        switch((unsigned)srcSize)   /* genproof: was switch(srcSize): VST has no switch rule for a long; here srcSize < 8 */\n')
 save('lib/common/bitstream.h', s)
 
-# ---------------------------------------------------------------------------------------------------------
-# ZSTD_checkContinuity compares the output with previousDstEnd (`dst != dctx->previousDstEnd`).  After a dictionary
-# made by copy (ZSTD_createDDict, ZSTD_DCtx_loadDictionary), previousDstEnd is the end of zstd's own copy: a pointer one
-# past the end of another object, which ISO C compares and CompCert's semantics (VST's) does not.  A flag records that
-# case and skips the comparison: the output is not contiguous with zstd's private copy (were it, by chance, adjacent in
-# memory, both paths read the same dictionary bytes and decode the same).  Found by the laws any_dict_copy and
-# valid_dict_copy (interpreter stop in ZSTD_checkContinuity).
-p = 'lib/decompress/zstd_decompress_internal.h'
-s = load(p)
-s = rep(s, '    const void* previousDstEnd;   /* detect continuity */\n',
-        '    const void* previousDstEnd;   /* detect continuity */\n'
-        '    int gpDictCopy;               /* genproof: previousDstEnd is the end of zstd\'s own copy of a dictionary */\n')
-save(p, s)
-p = 'lib/decompress/zstd_ddict.c'
-s = load(p)
-s = rep(s, '    dctx->previousDstEnd = dctx->dictEnd;\n',
-        '    dctx->previousDstEnd = dctx->dictEnd;\n'
-        '    dctx->gpDictCopy = ddict->dictBuffer != NULL;   /* genproof: a dictionary made by copy */\n')
-save(p, s)
-p = 'lib/decompress/zstd_decompress_block.c'
-s = load(p)
-s = rep(s, '    if (dst != dctx->previousDstEnd && dstSize > 0) {   /* not contiguous */\n',
-        '    if (dstSize > 0 && (dctx->gpDictCopy || dst != dctx->previousDstEnd)) {   /* not contiguous */   /* genproof: was (dst != dctx->previousDstEnd) && dstSize > 0 (gpDictCopy: never contiguous with zstd\'s copy; dstSize first: dst may be one past the end of the output when a frame filled it, and previousDstEnd in another object, a 0-byte copied dictionary) */\n')
-s = rep(s, '        dctx->previousDstEnd = dst;\n', '        dctx->previousDstEnd = dst;\n        dctx->gpDictCopy = 0;   /* genproof */\n')
-s = rep(s, '    dctx->previousDstEnd = (char*)dst + dSize;\n', '    dctx->previousDstEnd = (char*)dst + dSize;\n    dctx->gpDictCopy = 0;   /* genproof */\n')
-save(p, s)
-p = 'lib/decompress/zstd_decompress.c'
-s = load(p)
-s = rep(s, '    dctx->previousDstEnd = (const char*)blockStart + blockSize;\n',
-        '    dctx->previousDstEnd = (const char*)blockStart + blockSize;\n    dctx->gpDictCopy = 0;   /* genproof */\n')
-s = rep(s, '            dctx->previousDstEnd = (char*)dst + rSize;\n',
-        '            dctx->previousDstEnd = (char*)dst + rSize;\n            dctx->gpDictCopy = 0;   /* genproof */\n')
-s = rep(s, '    dctx->previousDstEnd = (const char*)dict + dictSize;\n',
-        '    dctx->previousDstEnd = (const char*)dict + dictSize;\n    dctx->gpDictCopy = 0;   /* genproof: the caller\'s dictionary, by reference */\n')
-s = rep(s, '    dctx->previousDstEnd = NULL;\n', '    dctx->previousDstEnd = NULL;\n    dctx->gpDictCopy = 0;   /* genproof */\n')
-save(p, s)
-
 # ZSTD_DCtx_setParameter's empty default (reached from stable_out, ZSTD_d_stableOutBuffer): the case after
 # ZSTD_d_maxBlockSize.  (ZSTD_DCtx_getParameter's is left alone: no law reaches it.)
 p = 'lib/decompress/zstd_decompress.c'
@@ -447,7 +396,7 @@ save(p, s)
 # NULL + pos when matchBase is a NULL dictEnd (no dictionary); zstd does this on purpose (compiler.h: "Zstd relies on
 # pointer overflow in its decompressor", ZSTD_ALLOW_POINTER_OVERFLOW_ATTR), it is only a hint, and CompCert defines
 # it, but VST cannot type pointer arithmetic on NULL.  The address is computed only from a non-NULL base (this build's
-# PREFETCH_L1 does nothing with it; the helpers stay, so their proofs stay valid).  Same results.
+# PREFETCH_L1 does nothing with it).  Same results.
 p = 'lib/decompress/zstd_decompress_block.c'
 s = load(p)
 s = rep(s, '''        const BYTE* const match = (const BYTE*)ZSTD_wrappedPtrSub(ZSTD_wrappedPtrAdd(matchBase, (ptrdiff_t)prefetchPos), (ptrdiff_t)sequence.offset);
@@ -497,22 +446,86 @@ for x in ('1', '2'):
         s = rep(s, old, new)
 save(p, s)
 
-# ZSTD_decompressBegin_usingDDict: `dctx->ddictIsCold = (dctx->dictEnd != dictEnd)` compares the end of the new DDict's
-# content (one past its object) with the context's dictEnd, which after a streaming ring wrap points into the output
-# buffer (ZSTD_checkContinuity) and may point into an earlier DDict: two objects.  Defined in ISO C (6.5.9p6), but
-# CompCert's semantics compares pointers into different blocks only when both are strictly valid, so the theorem's
-# semantics is stuck (spec x_any_params).  The flag only steers
-# the prefetch heuristics (PREFETCH_AREA, no effect on results) and the choice between the equivalent long and short
-# sequence decoders for the first block, so it is set without the comparison: "cold", as for a new context.  This
-# also removes the comparison with a possibly freed dictionary's end from this configuration.
+# ZSTD_decompressBegin_usingDDict: `dctx->ddictIsCold = (dctx->dictEnd != dictEnd)` compares ends of two objects, one past
+# each, and CompCert compares pointers into different blocks only when both are strictly valid.  The last byte of each is
+# strictly valid, and the two ends are equal exactly when those are: compare them.  An empty dictionary has no last byte,
+# and NULL has none: upstream's comparison stands there.
 p = 'lib/decompress/zstd_decompress.c'
 s = load(p)
-s = rep(s, '''        const char* const dictStart = (const char*)ZSTD_DDict_dictContent(ddict);
-        size_t const dictSize = ZSTD_DDict_dictSize(ddict);
-        const void* const dictEnd = dictStart + dictSize;
-        dctx->ddictIsCold = (dctx->dictEnd != dictEnd);
-''', '''        dctx->ddictIsCold = 1;   /* genproof: was (dctx->dictEnd != dictEnd), dictEnd the DDict content's end: pointers into two objects (CompCert); a heuristic */
+s = rep(s, '''        dctx->ddictIsCold = (dctx->dictEnd != dictEnd);
+''', '''        dctx->ddictIsCold = (dctx->dictEnd == NULL || dictSize == 0) ? (dctx->dictEnd != dictEnd)
+                          : ((const char*)dctx->dictEnd - 1 != (const char*)dictEnd - 1);   /* genproof: was (dctx->dictEnd != dictEnd) */
 ''')
 save(p, s)
+
+# ZSTD_checkContinuity: `dst != previousDstEnd && dstSize > 0` compares first, also for an empty output, where dst may be any
+# pointer.  The comparison has no side effect, so the size test can go first.  The comparison itself stays: it is upstream's.
+p = 'lib/decompress/zstd_decompress_block.c'
+s = load(p)
+s = rep(s, '    if (dst != dctx->previousDstEnd && dstSize > 0) {   /* not contiguous */\n',
+        '    if (dstSize > 0 && dst != dctx->previousDstEnd) {   /* not contiguous */   /* genproof: was the other way round */\n')
+save(p, s)
+
+# ZSTD_DCtx: traceCtx is compiled only with weak symbols, and clightgen, without __GNUC__, has none: the context would be 8
+# bytes smaller there than upstream's, so ZSTD_estimateDCtxSize, ZSTD_sizeof_DCtx and the minimum of ZSTD_initStaticDCtx
+# would differ.  The field stays in every build.
+p = 'lib/decompress/zstd_decompress_internal.h'
+s = load(p)
+s = rep(s, '''#if ZSTD_TRACE
+    ZSTD_TraceCtx traceCtx;
+#endif
+''', '''    unsigned long long traceCtx;   /* genproof: was ZSTD_TraceCtx, under #if ZSTD_TRACE */
+''')
+save(p, s)
+
+# With zstd's default allocator the context and the stream's buffer are cleared after malloc, by the same allocator call as
+# upstream.  The decoder reads bytes of them it never wrote (ZSTD_copy16 and the wildcopies past a sequence's literals, a
+# match into the ring after it wraps): an indeterminate byte, defined in ISO C and stuck in CompCert's semantics, and 0 is one
+# of the values upstream can read there.  Not with a custom allocator, whose block holds what that allocator put there, nor
+# in a static context, whose workspace is the caller's: those stay as upstream has them.
+p = 'lib/decompress/zstd_decompress.c'
+s = load(p)
+s = rep(s, '        if (!dctx) return NULL;\n',
+        '        if (!dctx) return NULL;\n'
+        '        if (customMem->customAlloc == NULL) ZSTD_memset(dctx, 0, sizeof(*dctx));   /* genproof: never-written bytes read as 0 */\n')
+s = rep(s, '                            RETURN_ERROR_IF(zds->inBuff == NULL, memory_allocation, "");\n',
+        '                            RETURN_ERROR_IF(zds->inBuff == NULL, memory_allocation, "");\n'
+        '                            if (zds->customMem.customAlloc == NULL) ZSTD_memset(zds->inBuff, 0, bufferSize);   /* genproof: as for the context */\n')
+save(p, s)
+
+# the by-value public functions, outside the unit
+save('lib/decompress/zstd_decompress_byvalue.c', '''/* genproof: the public functions with a struct parameter or return.  VST has no rule for those, so they stay out of the
+ * clightgen unit (patch/decoder.c), and each is one forwarding call to the pointer form.  Nothing proved calls them. */
+#define ZSTD_STATIC_LINKING_ONLY
+#include "../zstd.h"
+
+ZSTD_DCtx* ZSTD_createDCtx_advancedP(const ZSTD_customMem* customMem);
+ZSTD_DDict* ZSTD_createDDict_advancedP(const void* dict, size_t dictSize, ZSTD_dictLoadMethod_e dictLoadMethod,
+                                       ZSTD_dictContentType_e dictContentType, const ZSTD_customMem* customMem);
+void ZSTD_dParam_getBoundsP(ZSTD_bounds* bounds, ZSTD_dParameter dParam);
+
+ZSTD_DCtx* ZSTD_createDCtx_advanced(ZSTD_customMem customMem)
+{
+    return ZSTD_createDCtx_advancedP(&customMem);
+}
+
+ZSTD_DStream* ZSTD_createDStream_advanced(ZSTD_customMem customMem)
+{
+    return ZSTD_createDCtx_advancedP(&customMem);
+}
+
+ZSTD_DDict* ZSTD_createDDict_advanced(const void* dict, size_t dictSize, ZSTD_dictLoadMethod_e dictLoadMethod,
+                                      ZSTD_dictContentType_e dictContentType, ZSTD_customMem customMem)
+{
+    return ZSTD_createDDict_advancedP(dict, dictSize, dictLoadMethod, dictContentType, &customMem);
+}
+
+ZSTD_bounds ZSTD_dParam_getBounds(ZSTD_dParameter dParam)
+{
+    ZSTD_bounds bounds;
+    ZSTD_dParam_getBoundsP(&bounds, dParam);
+    return bounds;
+}
+''')
 
 print('vstpatch: 9 files patched', file=sys.stderr)

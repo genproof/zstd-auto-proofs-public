@@ -176,7 +176,7 @@ On the unmodified decoder, two behaviours differ from what `zstd.h` says:
    a skippable frame with fewer than 3 bytes of user data (or before its magic number is complete), where H:903-905
    says it "will never request more than the remaining content of the compressed frame". (`valid_stream`.)
 
-F1 and F2 (`patch/fixes.py`) change these, F3 and F4 two more, and F5-F8 (`patch/fixes2.py`) four more
+F1 and F2 (`patch/fixes.py`) change these, F3 and F4 two more, and F5-F8 (now also in `patch/fixes.py`) four more
 (`patch/GENPROOF-PATCH.md` describes each), so no spec fails on them in the code under test.
 
 Two expressions are undefined in ISO C but have no effect and lie outside what the specs exercise: a

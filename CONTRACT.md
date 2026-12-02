@@ -1,17 +1,18 @@
 # Contract: zstd's decoder
 
 **The code under test.** zstd 01b7154f1172, the decoder (`lib/common` and `lib/decompress`, with `lib/zstd.h` and
-`lib/zstd_errors.h`) as `patch/zstdpatch.py`, `patch/vstpatch.py`, `patch/fixes.py`, `patch/fixes2.py`,
-`patch/fixes3.py`, `patch/fixes4.py`, `patch/fixes5.py` and `patch/lawhooks.py` leave it:
-- idiom edits (items 1-20 and the VST layer), which change no result zstd documents;
-- changes F1-F8, each of which changes one documented result;
-- fixes F9, F10, F11 and F12 (`docs/fixes-F9-F12.md`). F9, F11 and F12 change no result. F10 also changes a stream
-  resumed after one-shot decoding on the same context: it starts a new frame;
-- the added function `ZSTD_createDCtx_advancedP` (H1).
+`lib/zstd_errors.h`), made from upstream (C1) in two stages by the scripts in `patch/` (`patch/generate.sh UPSTREAM`
+reproduces `lib/` from them):
+- Patch 1 (C2: `zstdpatch.py`, `vstpatch.py`, `lawhooks.py`, `asserts.py`): edits that make the decoder
+  VST-compatible and are meant to change no behaviour, apart from the known differences they list (the address-range
+  test on `dst` in the top MiB, the trace hooks, three added globals such as `ZSTD_createDCtx_advancedP`);
+- Patch 2 (C3: `fixes.py`, `proofneeds.py`): the bug fixes F1-F8, F10 and F11, each changing one result at an exact
+  trigger, and the changes the specs need that are not bug fixes (`dictcopy`, `cold`, `zero`, `litcopy`, `litshift`,
+  `litslack`), each shown by running the specs with and without it.
 
-`patch/GENPROOF-PATCH.md` describes each edit and why it is there; many changed lines carry a `genproof:` or
-F-comment with the original. One unit, `patch/decoder.c`, includes the decoder's C files; the configuration (flags)
-is in `quickproof.conf`. `lib/compress` is here only for the native tests; it is not code under test.
+`testing/README.md` has the tests that compare C1 with C2 and C2 with C3 (tests, not proofs). Many changed lines
+carry a comment with the original. One unit, `patch/decoder.c`, includes the decoder's C files; the configuration
+(flags) is in `quickproof.conf`. `lib/compress` is here only for the native tests; it is not code under test.
 
 **The programs.** One per spec: `harness/<name>.c` linked with all units of `src/units.v` (`LINK=all`): the decoder
 (`patch/decoder.c`), `quickproof/libc/libc.c` (memcpy, memmove, memset, memcmp, calloc: plain C, verified with the
@@ -42,7 +43,7 @@ What the claims do **not** cover:
 - other configurations of zstd, the compressor, legacy formats, the fast Huffman loops; the patch is checked
   equivalent to the original by differential testing, not by proof.
 
-**Frozen** after the contract (tag `contract`):
+**Frozen** after the contract (tag `contract-2026-12`):
 - `harness/**`, the code under test (`lib/**`, `patch/**`), `quickproof/**` (the framework), `quickproof.conf`;
 - the generated `src/**/code.v` and `src/units.v`;
 - in `src/contracts/*.v`: the module `Harness`, `whole_prog` and the statement (restated unchanged in
@@ -52,5 +53,5 @@ What the claims do **not** cover:
 standard axioms and the abstract predicates of VST's malloc library (mem_mgr, malloc_token and its facts,
 create_mem_mgr). `quickproof/tools/qp verify` checks this, and that every statement is the one of the contract.
 
-**Status.** The tag `contract` holds the contract alone: the 44 specs and their statements, without any proof. All 44
-theorems and `suite` are proved; `qp verify` checks them against `contract`.
+**Status.** The tag `contract-2026-12` holds the contract alone: the 44 specs and their statements, without any proof. All 44
+theorems and `suite` are proved; `qp verify` checks them against `contract-2026-12`.
